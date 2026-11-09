@@ -21,10 +21,10 @@ public class BookController : Controller
         return View();
     }
 
-    [Post]
-    public IActionResult Add()
+    [HttpPost]
+    public IActionResult Add(int id)
     {
-        return View()
+        return View();
     }
 
     public IActionResult Update()
@@ -32,38 +32,32 @@ public class BookController : Controller
         return View();
     }
 
-    [Post]
-    public IActionResult Update()
-    {
-        return View()
-    }
-
-    public IActionResult Status()
+    [HttpPost]
+    public IActionResult Update(int id)
     {
         return View();
     }
 
-    [Post]
-    public IActionResult Status()
+    public IActionResult Status(int id)
     {
-        return View()
-    }    
+        return View();
+    }   
 
     public IActionResult Remove()
     {
         return View();
     }
 
-    [Post]
-    public IActionResult Remove()
+    [HttpPost]
+    public IActionResult Remove(int id)
     {
-        return View()
+        return View();
     }
 
-    [Post]
+    [HttpPost]
     public IActionResult Overdue()
     {
-        return View()
+        return View();
     }
 
 }
