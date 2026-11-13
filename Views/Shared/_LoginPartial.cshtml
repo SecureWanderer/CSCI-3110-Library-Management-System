@@ -1,7 +1,9 @@
-﻿@using Microsoft.AspNetCore.Identity
-@inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
+﻿@using CSCI_3110_Library_Management_System.Models.Entities
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
 
+@* WILL NEED TO CREATE CUSTOM LOGIN PAGE AND SOME STUFF HERE WILL BE SWAPPED AROUND. MAINLY THE LINKS *@
 <ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
 {
