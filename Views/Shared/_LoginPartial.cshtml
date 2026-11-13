@@ -1,12 +1,14 @@
-﻿@using Microsoft.AspNetCore.Identity
-@inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
+﻿@using CSCI_3110_Library_Management_System.Models.Entities
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
 
+@* WILL NEED TO CREATE CUSTOM LOGIN PAGE AND SOME STUFF HERE WILL BE SWAPPED AROUND. MAINLY THE LINKS *@
 <ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
-{
+{   var appUser = await UserManager.GetUserAsync(User);
     <li class="nav-item">
-        <a  class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
+        <a  class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Welcome @appUser?.FirstName</a>
     </li>
     <li class="nav-item">
         <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
