@@ -30,7 +30,7 @@ public static class SeedData
             {
                 FirstName = "John",
                 LastName = "Admin",
-                UserName = "Admin",
+                UserName = email,
                 Email = email,
                 EmailConfirmed = true
             };
