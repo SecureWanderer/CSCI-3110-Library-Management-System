@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Identity;
 
 namespace CSCI_3110_Library_Management_System.Models.Entities;
 
+/// <summary>
+/// Identity user extended with a first and last name and the user's loans.
+/// </summary>
 public class AppUser : IdentityUser
 {
     [Required, StringLength(128)]

@@ -1,11 +1,10 @@
-/* 
-    I'm not completely sure this is needed since Users is technically handled by identity.
-    I ended up just adding read only methods since some of them were doing EF calls.
-*/
-
 using CSCI_3110_Library_Management_System.Models.Entities;
 
 namespace CSCI_3110_Library_Management_System.Services;
+/// <summary>
+/// Read-only queries for users, including name and email search.
+///  Other operations are handled by the UserManager
+/// </summary>
 public interface IUserRepository
 {
     Task<AppUser?> ReadAsync(string id);

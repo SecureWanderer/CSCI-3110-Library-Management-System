@@ -1,6 +1,9 @@
 using CSCI_3110_Library_Management_System.Models.Entities;
 
 namespace CSCI_3110_Library_Management_System.Services;
+/// <summary>
+/// Create, read, update, and delete operations for loans.
+/// </summary>
 public interface ILoanRepository
 {
     Task<Loan?> CreateAsync(Loan loan, int bookId, string userId);

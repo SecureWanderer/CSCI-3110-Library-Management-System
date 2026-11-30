@@ -1,5 +1,8 @@
 namespace CSCI_3110_Library_Management_System.Models.Entities;
 
+/// <summary>
+/// Join entity for the many-to-many link between books and genres.
+/// </summary>
 public class BookGenre
 {
     public int Id { get; set; }

@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CSCI_3110_Library_Management_System.Services;
 
+/// <summary>
+///  EF Implementation of ILoanRepository
+/// </summary>
 public class DbLoanRepository : ILoanRepository
 {
     private readonly ApplicationDbContext _context;
@@ -13,6 +16,10 @@ public class DbLoanRepository : ILoanRepository
         _context = context;
     }
 
+    /// <summary>
+    /// Saves a new loan of the given book to the given user.
+    /// </summary>
+    /// <returns>The saved loan, or null if the book or user does not exist.</returns>
     public async Task<Loan?> CreateAsync(Loan loan, int bookId, string userId)
     {
         var book = await _context.Books.FindAsync(bookId);
@@ -37,6 +44,10 @@ public class DbLoanRepository : ILoanRepository
         return loan;
     }
 
+    /// <summary>
+    /// Gets a loan by id, with its book and user loaded.
+    /// </summary>
+    /// <returns>The loan, or null if none has that id.</returns>
     public async Task<Loan?> ReadAsync(int id)
     {
         return await _context.Loans
@@ -45,6 +56,9 @@ public class DbLoanRepository : ILoanRepository
             .FirstOrDefaultAsync(l => l.Id == id);
     }
 
+    /// <summary>
+    /// Gets every loan, with its book and user loaded.
+    /// </summary>
     public async Task<IEnumerable<Loan>> ReadAllAsync()
     {
         return await _context.Loans
@@ -53,6 +67,11 @@ public class DbLoanRepository : ILoanRepository
             .ToListAsync();
     }
 
+    /// <summary>
+    /// Copies the due date and return date from loan onto the
+    /// loan with id oldId.
+    /// </summary>
+    /// <returns>The updated loan, or null if none has that id.</returns>
     public async Task<Loan?> UpdateAsync(int oldId, Loan loan)
     {
         var existing = await _context.Loans.FindAsync(oldId);
@@ -67,6 +86,10 @@ public class DbLoanRepository : ILoanRepository
         return existing;
     }
 
+    /// <summary>
+    /// Deletes a loan by id.
+    /// </summary>
+    /// <returns>True if a loan was deleted, false if none had that id.</returns>
     public async Task<bool> DeleteAsync(int id)
     {
         var existing = await _context.Loans.FindAsync(id);

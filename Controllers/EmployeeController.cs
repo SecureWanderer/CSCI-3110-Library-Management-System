@@ -7,6 +7,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CSCI_3110_Library_Management_System.Controllers;
 
+/// <summary>
+/// Employee-only area: the staff dashboard, plus admin-only pages for
+/// listing, promoting, and demoting employees.
+/// </summary>
 [Authorize(Roles = "Employee")]
 public class EmployeeController : Controller
 {
@@ -21,6 +25,10 @@ public class EmployeeController : Controller
         _userRepo = userRepo;
     }
 
+    /// <summary>
+    /// Lists all employees by last name. Admin ids are passed to the view so
+    /// admins can be shown without a remove option.
+    /// </summary>
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Index()
     {
@@ -31,6 +39,10 @@ public class EmployeeController : Controller
         return View(employees.OrderBy(e => e.LastName));
     }
 
+    /// <summary>
+    /// Shows the employee dashboard with counts of users, employees,
+    /// checked-out books, and overdue loans.
+    /// </summary>
     public async Task<IActionResult> Dashboard()
     {
         var loans = await _loanRepo.ReadAllAsync();
@@ -44,6 +56,9 @@ public class EmployeeController : Controller
         return View(vm);
     }
 
+    /// <summary>
+    /// Lists users who are not yet employees so an admin can pick one to promote.
+    /// </summary>
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Add()
     {
@@ -54,6 +69,11 @@ public class EmployeeController : Controller
         return View(users.Where(u => !employeeIds.Contains(u.Id)));
     }
 
+    /// <summary>
+    /// Adds the user to the Employee role. The security stamp is refreshed so
+    /// the user's sign-in picks up the new role.
+    /// </summary>
+    /// <param name="id">Id of the user to promote.</param>
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
@@ -72,6 +92,11 @@ public class EmployeeController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Shows the confirmation page for removing a user from the Employee role.
+    /// Shows an error if the user is an admin, since admins cannot be removed.
+    /// </summary>
+    /// <param name="id">Id of the employee to remove.</param>
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Remove(string? id)
     {
@@ -93,6 +118,11 @@ public class EmployeeController : Controller
         return View(user);
     }
 
+    /// <summary>
+    /// Removes the user from the Employee role, unless they are an admin.
+    /// The security stamp is refreshed so the user's sign-in drops the role.
+    /// </summary>
+    /// <param name="id">Id of the employee to remove.</param>
     [HttpPost, ActionName("Remove")]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]

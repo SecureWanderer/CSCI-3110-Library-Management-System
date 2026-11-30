@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CSCI_3110_Library_Management_System.Models.Entities;
 
+/// <summary>
+/// A book checked out by a user. The loan is open until ReturnedAt is set.
+/// </summary>
 public class Loan
 {
     public int Id { get; set; }

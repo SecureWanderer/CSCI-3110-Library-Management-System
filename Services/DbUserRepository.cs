@@ -8,6 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CSCI_3110_Library_Management_System.Services;
 
+/// <summary>
+/// EF implementation of IUserRepository.
+/// </summary>
 public class DbUserRepository : IUserRepository
 {
     private readonly ApplicationDbContext _context;
@@ -16,6 +19,9 @@ public class DbUserRepository : IUserRepository
     {
         _context = context;
     }
+    /// <summary>
+    /// Gets every user, sorted by last name.
+    /// </summary>
     public async Task<IEnumerable<AppUser>> ReadAllAsync()
     {
         return await _context.Users
@@ -23,6 +29,10 @@ public class DbUserRepository : IUserRepository
             .ToListAsync();
     }
 
+    /// <summary>
+    /// Gets a user by id, with their loans and each loan's book loaded.
+    /// </summary>
+    /// <returns>The user, or null if none has that id.</returns>
     public async Task<AppUser?> ReadAsync(string id)
     {
         return await _context.Users
@@ -31,6 +41,11 @@ public class DbUserRepository : IUserRepository
             .FirstOrDefaultAsync(u => u.Id == id);
     }
 
+    /// <summary>
+    /// Finds users whose first name, last name, or email contains
+    /// searchTerm (case-insensitive), sorted by last name.
+    /// A blank term returns every user.
+    /// </summary>
     public async Task<IEnumerable<AppUser>> SearchAsync(string? searchTerm)
     {
         var query = _context.Users.AsQueryable();
