@@ -3,7 +3,6 @@
 @inject SignInManager<AppUser> SignInManager
 @inject UserManager<AppUser> UserManager
 
-@* WILL NEED TO CREATE CUSTOM LOGIN PAGE AND SOME STUFF HERE WILL BE SWAPPED AROUND. MAINLY THE LINKS *@
 <ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
 {   var appUser = await UserManager.GetUserAsync(User);
