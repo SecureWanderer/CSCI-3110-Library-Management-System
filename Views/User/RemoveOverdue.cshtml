@@ -1,0 +1,47 @@
+@model CSCI_3110_Library_Management_System.Models.Entities.Loan
+
+@{
+    ViewData["Title"] = "Remove Overdue Hold";
+}
+
+<h1>Remove Overdue Hold</h1>
+
+<h3>Are you sure you want to remove this hold?</h3>
+<p>The book will be marked as returned</p>
+<div>
+    <h4>Loan</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            Patron
+        </dt>
+        <dd class="col-sm-10">
+            @Model.User?.FirstName @Model.User?.LastName
+        </dd>
+        <dt class="col-sm-2">
+            Book
+        </dt>
+        <dd class="col-sm-10">
+            @Model.Book?.Title
+        </dd>
+        <dt class="col-sm-2">
+            Checked Out Date
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.CheckedOutAt)
+        </dd>
+        <dt class="col-sm-2">
+            Due Date
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.DueDate)
+        </dd>
+    </dl>
+    
+    <form asp-action="RemoveOverdue" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="submit" value="Remove hold" class="btn btn-danger" /> |
+        <a asp-action="Details" asp-route-id="@Model.UserId">Back</a>
+    </form>
+</div>

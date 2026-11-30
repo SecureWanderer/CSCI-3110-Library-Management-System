@@ -1,0 +1,13 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace CSCI_3110_Library_Management_System.Models;
+
+public class EditUserViewModel
+{
+    [Required, StringLength(128)]
+    [Display(Name = "First name")]
+    public string FirstName { get; set; } = String.Empty;
+    [Required, StringLength(128)]
+    [Display(Name = "Last name")]
+    public string LastName { get; set; } = String.Empty;
+}
