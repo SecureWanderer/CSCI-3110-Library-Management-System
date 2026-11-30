@@ -14,7 +14,10 @@
     </dl>
     @if ((bool?)ViewData["IsOwnAccount"] == true)
     {
-        <p><a asp-action="Edit">Edit name</a></p>
+        <p><a asp-action="Edit">Edit name</a> | 
+        <a asp-area="Identity" asp-page="/Account/Manage/Index">Account settings</a>
+        </p>
+        
     }
 </div>
 
