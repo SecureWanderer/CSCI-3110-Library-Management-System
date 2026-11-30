@@ -4,8 +4,12 @@ using CSCI_3110_Library_Management_System.Models.Entities;
 
 namespace CSCI_3110_Library_Management_System.Data;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<AppUser>(options)
+public class ApplicationDbContext : IdentityDbContext<AppUser>
 {
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
+    {
+        
+    }
     public DbSet<Author> Authors => Set<Author>();
     public DbSet<Book> Books => Set<Book>();
     public DbSet<Genre> Genres => Set<Genre>();

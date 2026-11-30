@@ -1,0 +1,20 @@
+@model CSCI_3110_Library_Management_System.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Employee Dashboard";
+}
+
+<h1>Employee Dashboard</h1>
+
+<ul class="list-group mb-3">
+    <li class="list-group-item">Users: @Model.UserCount</li>
+    <li class="list-group-item">Employees: @Model.EmployeeCount</li>
+    <li class="list-group-item">Books checked out: @Model.CheckedOutCount</li>
+    <li class="list-group-item">Overdue: @Model.OverdueCount</li>
+</ul>
+
+<a class="btn btn-primary" asp-controller="User" asp-action="Index">Manage users</a>
+@if (User.IsInRole("Admin"))
+{
+    <a class="btn btn-secondary" asp-action="Index">Manage employees</a>
+}
+<a class="btn btn-secondary" asp-controller="Book" asp-action="Index">Books</a>

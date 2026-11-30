@@ -1,0 +1,59 @@
+@model CSCI_3110_Library_Management_System.Models.Entities.AppUser
+
+@{
+    ViewData["Title"] = "Account Details";
+}
+
+<h1>@Model.FirstName @Model.LastName</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Email</dt>
+        <dd class="col-sm-10">@Model.Email</dd>
+    </dl>
+    @if ((bool?)ViewData["IsOwnAccount"] == true)
+    {
+        <p><a asp-action="Edit">Edit name</a> | 
+        <a asp-area="Identity" asp-page="/Account/Manage/Index">Account settings</a>
+        </p>
+        
+    }
+</div>
+
+<h4>Loans</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Checked out</th>
+            <th>Due</th>
+            <th>Returned</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var loan in Model.Loans.OrderByDescending(l => l.CheckedOutAt))
+        {
+            <tr class="@(loan.IsOverdue ? "table-danger" : "")">
+                <td>@loan.Book?.Title</td>
+                <td>@loan.CheckedOutAt.ToShortDateString()</td>
+                <td>@loan.DueDate.ToShortDateString()</td>
+                <td>@(loan.ReturnedAt?.ToShortDateString() ?? "—")</td>
+                <td>
+                    @if (loan.IsOverdue && User.IsInRole("Employee"))
+                    {
+                        <a asp-action="RemoveOverdue" asp-route-id="@loan.Id">Remove hold</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (User.IsInRole("Employee"))
+{
+    <div>
+        <a asp-action="Index">Back to List</a>
+    </div>
+}

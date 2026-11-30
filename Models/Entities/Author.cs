@@ -1,5 +1,8 @@
 namespace CSCI_3110_Library_Management_System.Models.Entities;
 
+/// <summary>
+/// A book author. Linked to books through BookAuthor.
+/// </summary>
 public class Author
 {
     public int Id { get; set; }

@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CSCI_3110_Library_Management_System.Models.Entities;
 
+/// <summary>
+/// A physical book in the library, including where it is shelved and its condition.
+/// </summary>
 public class Book
 {
     public int Id { get; set; }

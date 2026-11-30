@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using CSCI_3110_Library_Management_System.Data;
 using CSCI_3110_Library_Management_System.Models.Entities;
+using CSCI_3110_Library_Management_System.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,8 @@ builder.Services.AddDefaultIdentity<AppUser>(options => options.SignIn.RequireCo
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<ILoanRepository, DbLoanRepository>();
+builder.Services.AddScoped<IUserRepository, DbUserRepository>();
 
 var app = builder.Build();
 await SeedData.InitializeAsync(app.Services);
@@ -41,7 +44,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Home}/{action=Index}/{id?}/{otherId?}")
     .WithStaticAssets();
 
 app.MapRazorPages()
