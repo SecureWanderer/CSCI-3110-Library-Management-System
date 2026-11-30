@@ -71,9 +71,10 @@ namespace CSCI_3110_Library_Management_System.Areas.Identity.Pages.Account
         /// </summary>
         public class InputModel
         {
-            [Required, Display(Name = "First name")]
-            public string FirstName {get; set;} = "";
-            [Required, Display(Name = "Last name")]
+            [Required, StringLength(128), Display(Name = "First name")]
+            public string FirstName { get; set; } = "";
+
+            [Required, StringLength(128), Display(Name = "Last name")]
             public string LastName { get; set; } = "";
 
             /// <summary>
