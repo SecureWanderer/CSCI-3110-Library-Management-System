@@ -18,6 +18,11 @@ builder.Services.AddDefaultIdentity<AppUser>(options => options.SignIn.RequireCo
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ILoanRepository, DbLoanRepository>();
 builder.Services.AddScoped<IUserRepository, DbUserRepository>();
+builder.Services.AddScoped<IBookRepository, DbBookRepository>();
+builder.Services.AddScoped<IAuthorRepository, DbAuthorRepository>();
+builder.Services.AddScoped<IGenreRepository, DbGenreRepository>();
+builder.Services.AddScoped<IBookAuthorRepository, DbBookAuthorRepository>();
+builder.Services.AddScoped<IBookGenreRepository, DbBookGenreRepository>();
 
 var app = builder.Build();
 await SeedData.InitializeAsync(app.Services);

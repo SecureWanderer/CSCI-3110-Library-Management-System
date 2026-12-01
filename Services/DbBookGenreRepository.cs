@@ -1,0 +1,68 @@
+using CSCI_3110_Library_Management_System.Data;
+using CSCI_3110_Library_Management_System.Models.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace CSCI_3110_Library_Management_System.Services;
+
+/// <summary>
+///  EF Implementation of IBookGenreRepository
+/// </summary>
+public class DbBookGenreRepository : IBookGenreRepository
+{
+    private readonly ApplicationDbContext _context;
+
+    public DbBookGenreRepository(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<BookGenre?> CreateAsync(BookGenre bookGenre, int bookId, int genreId)
+    {
+        var book = await _context.Books.FindAsync(bookId);
+        if (book == null)
+        {
+            return null;
+        }
+        var genre = await _context.Genres.FindAsync(genreId);
+        if (genre == null)
+        {
+            return null;
+        }
+        bookGenre.BookId = book.Id;
+        bookGenre.Book = book;
+        bookGenre.GenreId = genre.Id;
+        bookGenre.Genre = genre;
+
+        _context.BookGenres.Add(bookGenre);
+        await _context.SaveChangesAsync();
+        return bookGenre;
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var existing = await _context.BookGenres.FindAsync(id);
+        if (existing == null)
+        {
+            return false;
+        }
+        _context.BookGenres.Remove(existing);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<IEnumerable<BookGenre>> ReadAllAsync()
+    {
+        return await _context.BookGenres
+            .Include(bg => bg.Book)
+            .Include(bg => bg.Genre)
+            .ToListAsync();
+    }
+
+    public async Task<BookGenre?> ReadAsync(int id)
+    {
+        return await _context.BookGenres
+            .Include(bg => bg.Book)
+            .Include(bg => bg.Genre)
+            .FirstOrDefaultAsync(bg => bg.Id == id);
+    }
+}
