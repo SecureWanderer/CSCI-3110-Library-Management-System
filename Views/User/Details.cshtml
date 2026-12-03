@@ -21,7 +21,23 @@
     }
 </div>
 
+
 <h4>Loans</h4>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
 <table class="table">
     <thead>
         <tr>
@@ -29,27 +45,39 @@
             <th>Checked out</th>
             <th>Due</th>
             <th>Returned</th>
-            <th></th>
+            <th>Action</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var loan in Model.Loans.OrderByDescending(l => l.CheckedOutAt))
         {
-            <tr class="@(loan.IsOverdue ? "table-danger" : "")">
+            <tr class="@(loan.IsOverdue && loan.ReturnedAt == null ? "table-danger" : "")">
                 <td>@loan.Book?.Title</td>
                 <td>@loan.CheckedOutAt.ToShortDateString()</td>
                 <td>@loan.DueDate.ToShortDateString()</td>
                 <td>@(loan.ReturnedAt?.ToShortDateString() ?? "—")</td>
                 <td>
-                    @if (loan.IsOverdue && User.IsInRole("Employee"))
+                    @if (loan.ReturnedAt == null)
                     {
-                        <a asp-action="" asp-route-id="@loan.Id">Remove hold</a>
+                        <form asp-controller="User"
+                              asp-action="ReturnBook"
+                              asp-route-id="@loan.Id"
+                              method="post">
+                            <button type="submit" class="btn btn-success btn-sm">
+                                Return Book
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Returned</span>
                     }
                 </td>
             </tr>
         }
     </tbody>
 </table>
+
 
 @if (User.IsInRole("Employee"))
 {

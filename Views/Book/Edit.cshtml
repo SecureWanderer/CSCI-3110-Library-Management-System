@@ -1,0 +1,69 @@
+@model CSCI_3110_Library_Management_System.Models.ViewModels.AddBookViewModel 
+@using CSCI_3110_Library_Management_System.Models.Entities
+
+@{ ViewData["Title"] = "Edit Book"; }
+
+<h1>Edit Book</h1>
+
+<form asp-controller="Book" asp-action="Edit" method="post">
+
+<input type="hidden" asp-for="BookId" />
+
+<div>
+    <label asp-for="Isbn">ISBN:</label>
+    <input asp-for="Isbn" />
+    <span asp-validation-for="Isbn"></span>
+</div>
+
+<div>
+    <label asp-for="Title">Title:</label>
+    <input asp-for="Title" />
+    <span asp-validation-for="Title"></span>
+</div>
+
+<div>
+    <label asp-for="AuthorNames">Authors:</label>
+    <input asp-for="AuthorNames"
+           placeholder="J.R.R. Tolkien, C.S. Lewis" />
+    <span asp-validation-for="AuthorNames"></span>
+</div>
+
+<div>
+    <label asp-for="ReleaseDate">Release Date:</label>
+    <input asp-for="ReleaseDate" type="date" />
+</div>
+
+<div>
+    <label asp-for="Section">Section:</label>
+    <input asp-for="Section" />
+</div>
+
+<div>
+    <label asp-for="Shelf">Shelf:</label>
+    <input asp-for="Shelf" />
+</div>
+
+<div>
+    <label asp-for="Condition">Condition:</label>
+    <select asp-for="Condition"
+            asp-items="Html.GetEnumSelectList<BookCondition>()">
+    </select>
+</div>
+
+<div>
+    <label asp-for="GenreIds">Genres:</label>
+    <select asp-for="GenreIds"
+            asp-items="Model.Genres"
+            multiple>
+    </select>
+    <span asp-validation-for="GenreIds"></span>
+</div>
+
+<button type="submit">Save Changes</button>
+
+
+</form>
+
+<a asp-controller="Book" asp-action="Update">Cancel</a>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

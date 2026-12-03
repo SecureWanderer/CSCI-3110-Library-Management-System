@@ -1,0 +1,17 @@
+@* Book ID lookup page *@ @{ ViewData["Title"] = "Update Book"; }
+
+<h1>Update Book</h1>
+
+<a asp-controller="Book" asp-action="Index" class="btn btn-primary" role="button">
+    Return
+</a>
+
+<p>Enter the ID of the book you want to update.</p>
+
+<form asp-controller="Book" asp-action="Edit" method="get">
+    <div>
+        <label for="id">Book ID:</label>
+        <input type="number" id="id" name="id" min="1" required />
+    </div>
+    <button type="submit">Find Book</button>
+</form>

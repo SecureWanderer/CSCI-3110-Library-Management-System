@@ -16,10 +16,14 @@ namespace CSCI_3110_Library_Management_System.Controllers;
 public class UserController : Controller
 {
     private readonly UserManager<AppUser> _userManager;
+    private readonly ILoanRepository _loanRepo;
 
-    public UserController(UserManager<AppUser> userManager)
+    public UserController(
+        UserManager<AppUser> userManager,
+        ILoanRepository loanRepo)
     {
         _userManager = userManager;
+        _loanRepo = loanRepo;
     }
 
     /// <summary>
@@ -109,4 +113,45 @@ public class UserController : Controller
         await _userManager.UpdateAsync(user);
         return RedirectToAction(nameof(Details));
     }
+
+
+    /// <summary>
+    /// Returns an active loan for the signed-in user.
+    /// Employees may also return loans for other users.
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReturnBook(int id)
+    {
+        var loan = await _loanRepo.ReadAsync(id);
+
+        if (loan == null)
+        {
+            return NotFound();
+        }
+
+        var userId = _userManager.GetUserId(User);
+
+        // Users may only return their own books.
+        // Employees may return books for any user.
+        if (loan.UserId != userId && !User.IsInRole("Employee"))
+        {
+            return Forbid();
+        }
+
+        if (loan.ReturnedAt != null)
+        {
+            TempData["Error"] = "This book has already been returned.";
+            return RedirectToAction(nameof(Details), new { id = loan.UserId });
+        }
+
+        loan.ReturnedAt = DateTime.UtcNow;
+
+        await _loanRepo.UpdateAsync(loan.Id, loan);
+
+        TempData["Success"] = "Book successfully returned!";
+
+        return RedirectToAction(nameof(Details), new { id = loan.UserId });
+    }
+
 }

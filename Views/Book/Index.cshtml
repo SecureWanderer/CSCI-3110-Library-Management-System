@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Book Managment Dashboard";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<a asp-controller="Book" asp-action="Add" class="btn btn-primary" role="button">
+    ADD BOOK
+</a>
+
+<a asp-controller="Book" asp-action="Remove" class="btn btn-primary" role="button">
+    REMOVE BOOK
+</a>
+
+<a asp-controller="Book" asp-action="Update" class="btn btn-primary" role="button">
+    EDIT BOOK
+</a>
+
+<a asp-controller="Book" asp-action="Details" class="btn btn-primary" role="button">
+    BOOK DETAILS
+</a>
+
+<a asp-controller="Book" asp-action="CheckedOut" class="btn btn-primary" role="button">
+    CHECKED OUT BOOKS
+</a>
