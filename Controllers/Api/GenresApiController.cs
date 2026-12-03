@@ -16,12 +16,19 @@ public class GenresApiController : ControllerBase
 {
     private readonly IGenreRepository _genreRepo;
 
+    /// <summary>
+    /// Creates the controller with the genre repository.
+    /// </summary>
+    /// <param name="genreRepo">Reads and changes genres.</param>
     public GenresApiController(IGenreRepository genreRepo)
     {
         _genreRepo = genreRepo;
     }
 
     // GET api/genres
+    /// <summary>
+    /// Returns every genre with the number of books in it.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -38,6 +45,10 @@ public class GenresApiController : ControllerBase
     }
 
     // GET api/genres/5
+    /// <summary>
+    /// Returns one genre and its books, or 404 if not found.
+    /// </summary>
+    /// <param name="id">Id of the genre.</param>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetOne(int id)
     {
@@ -64,12 +75,25 @@ public class GenresApiController : ControllerBase
     }
 
     // POST api/genres
+    /// <summary>
+    /// Creates a genre. Returns 201 with the new genre, or 409 if a genre with
+    /// the same name (ignoring case) already exists.
+    /// </summary>
+    /// <param name="request">The genre's name.</param>
     [HttpPost]
     [Authorize(Roles = "Employee")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([FromBody] GenreRequest request)
     {
-        var created = await _genreRepo.CreateAsync(new Genre { Name = request.Name});
+        // Compare trimmed, case-insensitive names so "Horror" and " horror" match.
+        var name = request.Name.Trim();
+        var genres = await _genreRepo.ReadAllAsync();
+        if (genres.Any(g => string.Equals(g.Name, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            return Conflict($"The genre '{name}' already exists.");
+        }
+        
+        var created = await _genreRepo.CreateAsync(new Genre { Name = request.Name });
 
         var result = new GenreDto
         {
@@ -81,6 +105,11 @@ public class GenresApiController : ControllerBase
     }
 
     // PUT api/genres/5
+    /// <summary>
+    /// Renames a genre. Returns 204, or 404 if not found.
+    /// </summary>
+    /// <param name="id">Id of the genre to rename.</param>
+    /// <param name="request">The new name.</param>
     [HttpPut("{id:int}")]
     [Authorize(Roles = "Employee")]
     [ValidateAntiForgeryToken]
@@ -94,7 +123,11 @@ public class GenresApiController : ControllerBase
     }
 
     // DELETE api/genres/5
-    // Removes the genre's book m2m links; the books remain.
+    /// <summary>
+    /// Deletes a genre. Returns 204, or 404 if not found. The genre's book
+    /// links are removed with it (cascade); the books remain.
+    /// </summary>
+    /// <param name="id">Id of the genre to delete.</param>
     [HttpDelete("{id:int}")]
     [Authorize(Roles = "Employee")]
     [ValidateAntiForgeryToken]
