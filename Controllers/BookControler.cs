@@ -5,11 +5,13 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using CSCI_3110_Library_Management_System.Models.Entities;
 using CSCI_3110_Library_Management_System.Models.ViewModels;
 using CSCI_3110_Library_Management_System.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CSCI_3110_Library_Management_System.Controllers;
 
 public class BookController : Controller
 {
+    private readonly ILoanRepository _loanRepo;
     private readonly IBookRepository _bookRepo;
     private readonly IAuthorRepository _authorRepo;
     private readonly IGenreRepository _genreRepo;
@@ -21,13 +23,15 @@ public class BookController : Controller
         IAuthorRepository authorRepo,
         IGenreRepository genreRepo,
         IBookAuthorRepository bookAuthorRepo,
-        IBookGenreRepository bookGenreRepo)
+        IBookGenreRepository bookGenreRepo,
+        ILoanRepository loanRepo)
     {
         _bookRepo = bookRepo;
         _authorRepo = authorRepo;
         _genreRepo = genreRepo;
         _bookAuthorRepo = bookAuthorRepo;
         _bookGenreRepo = bookGenreRepo;
+        _loanRepo = loanRepo;
     }
 
     
@@ -371,9 +375,18 @@ public class BookController : Controller
         return View();
     }
 
-    public IActionResult CheckedOut()
+    [HttpGet]
+    [Authorize(Roles = "Employee")]
+    public async Task<IActionResult> CheckedOut()
     {
-        return View();
+        var loans = await _loanRepo.ReadAllAsync();
+
+        var checkedOutLoans = loans
+            .Where(l => l.ReturnedAt == null)
+            .OrderBy(l => l.DueDate)
+            .ToList();
+
+        return View(checkedOutLoans);
     }
 
 }
