@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CSCI_3110_Library_Management_System.Services;
 
 /// <summary>
-///  EF Implementation of IBookAuthorRepository
+/// EF Core implementation of IBookAuthorRepository.
 /// </summary>
 public class DbBookAuthorRepository : IBookAuthorRepository
 {
@@ -16,8 +16,19 @@ public class DbBookAuthorRepository : IBookAuthorRepository
         _context = context;
     }
 
+    /// <summary>
+    /// Links the book to the author.
+    /// </summary>
+    /// <returns>The saved link, or null if the book or author does not exist
+    /// or they are already linked.</returns>
     public async Task<BookAuthor?> CreateAsync(BookAuthor bookAuthor, int bookId, int authorId)
     {
+        bool alreadyLinked = await _context.BookAuthors
+            .AnyAsync(ba => ba.BookId == bookId && ba.AuthorId == authorId);
+        if (alreadyLinked)
+        {
+            return null;
+        }
         var book = await _context.Books.FindAsync(bookId);
         if (book == null)
         {
@@ -38,6 +49,10 @@ public class DbBookAuthorRepository : IBookAuthorRepository
         return bookAuthor;
     }
 
+    /// <summary>
+    /// Deletes a link by id. The book and author remain.
+    /// </summary>
+    /// <returns>True if a link was deleted, false if none had that id.</returns>
     public async Task<bool> DeleteAsync(int id)
     {
         var existing = await _context.BookAuthors.FindAsync(id);
@@ -50,6 +65,9 @@ public class DbBookAuthorRepository : IBookAuthorRepository
         return true;
     }
 
+    /// <summary>
+    /// Gets every book-author link, with its book and author loaded.
+    /// </summary>
     public async Task<IEnumerable<BookAuthor>> ReadAllAsync()
     {
         return await _context.BookAuthors
@@ -58,6 +76,10 @@ public class DbBookAuthorRepository : IBookAuthorRepository
             .ToListAsync();
     }
 
+    /// <summary>
+    /// Gets a link by id, with its book and author loaded.
+    /// </summary>
+    /// <returns>The link, or null if none has that id.</returns>
     public async Task<BookAuthor?> ReadAsync(int id)
     {
         return await _context.BookAuthors

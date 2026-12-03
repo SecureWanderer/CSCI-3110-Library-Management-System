@@ -11,4 +11,7 @@ public interface ILoanRepository
     Task<IEnumerable<Loan>> ReadAllAsync();
     Task<Loan?> UpdateAsync(int oldId, Loan loan);
     Task<bool> DeleteAsync(int id);
+    Task<bool> IsCheckedOutAsync(int bookId);
+    Task<int> CountOpenAsync();
+    Task<int> CountOverdueAsync();
 }
