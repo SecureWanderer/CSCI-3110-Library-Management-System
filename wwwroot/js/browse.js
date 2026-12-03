@@ -43,6 +43,7 @@ document.querySelector("#bookTable").addEventListener("click", async (e) => {
   try {
     const book = await bookRepo.read(button.dataset.id);
     document.querySelector("#detailsTitle").textContent = book.title;
+    document.querySelector("#detailId").textContent = book.id;
     document.querySelector("#detailIsbn").textContent = book.isbn;
     document.querySelector("#detailAuthors").textContent =
       book.authors.map((a) => a.name).join(", ") || "Unavailable";
