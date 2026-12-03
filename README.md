@@ -1,7 +1,7 @@
 # CSCI-3110-Library-Management-System
 ## Project Proposal
 
-Our web application will be a library management system. This system will allow users to browse the catalog and check in/out books. It will also provide an employee page to view current checkouts, adding/removing/updating books, viewing overdue books, and removing loans from user accounts. It will also provide administrators with the ability to add and remove employees.
+Our web application is a library management system. This system allows users to browse the catalog and check in/out books. It also provides an employee page to view current checkouts, adding/removing/updating books, viewing overdue books, and removing loans from user accounts. It also provides administrators with the ability to add and remove employees.
 
 ## Features
 
@@ -33,6 +33,14 @@ Our web application will be a library management system. This system will allow 
 ### Web API
 - REST endpoints for books, authors, genres, loans, and users under `/api/...`
 - Reads are public; changes require the Employee role and an anti-forgery token
+
+### Accessibility
+- **Semantic Structure:** Pages use HTML tags correctly (header, nav, main, h1), which helps screen readers navigate the page.
+- **Text Contrast:** The text has good contrast with the page background, making it easy to read.
+- **aria-hidden:** The decorative logo icon is hidden from screen readers with aria-hidden.
+- **Bootstrap:** Bootstrap components like modals have accessibility built in, such as closing with Escape and keeping keyboard focus inside the modal.
+- **Labeled Forms:** Each input has a label.
+- **Screen Reader Roles:** role="alert" and role="status" let screen readers announce error and success messages.
 
 ## AI Disclosure
 
