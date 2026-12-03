@@ -4,25 +4,26 @@
     ViewData["Title"] = "Account Details";
 }
 
-<h1>@Model.FirstName @Model.LastName</h1>
-
-<div>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">Email</dt>
-        <dd class="col-sm-10">@Model.Email</dd>
-    </dl>
-    @if ((bool?)ViewData["IsOwnAccount"] == true)
-    {
-        <p><a asp-action="Edit">Edit name</a> | 
-        <a asp-area="Identity" asp-page="/Account/Manage/Index">Account settings</a>
-        </p>
-        
-    }
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Library Account</span>
+        <h1>@Model.FirstName @Model.LastName</h1>
+        <p class="subtitle">@Model.Email</p>
+    </div>
+    <div class="page-actions">
+        @if ((bool?)ViewData["IsOwnAccount"] == true)
+        {
+            <a asp-action="Edit" class="btn btn-outline-primary">Edit name</a>
+            <a asp-area="Identity" asp-page="/Account/Manage/Index" class="btn btn-secondary">Account settings</a>
+        }
+        @if (User.IsInRole("Employee"))
+        {
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        }
+    </div>
 </div>
 
-
-<h4>Loans</h4>
+<h2 class="section-title">Loans</h2>
 
 @if (TempData["Success"] != null)
 {
@@ -38,50 +39,65 @@
     </div>
 }
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Title</th>
-            <th>Checked out</th>
-            <th>Due</th>
-            <th>Returned</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var loan in Model.Loans.OrderByDescending(l => l.CheckedOutAt))
-        {
-            <tr class="@(loan.IsOverdue && loan.ReturnedAt == null ? "table-danger" : "")">
-                <td>@loan.Book?.Title</td>
-                <td>@loan.CheckedOutAt.ToShortDateString()</td>
-                <td>@loan.DueDate.ToShortDateString()</td>
-                <td>@(loan.ReturnedAt?.ToShortDateString() ?? "—")</td>
-                <td>
-                    @if (loan.ReturnedAt == null)
-                    {
-                        <form asp-controller="User"
-                              asp-action="ReturnBook"
-                              asp-route-id="@loan.Id"
-                              method="post">
-                            <button type="submit" class="btn btn-success btn-sm">
-                                Return Book
-                            </button>
-                        </form>
-                    }
-                    else
-                    {
-                        <span class="text-muted">Returned</span>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-
-@if (User.IsInRole("Employee"))
+@if (!Model.Loans.Any())
 {
-    <div>
-        <a asp-action="Index">Back to List</a>
+    <div class="empty-state">
+        <strong>No loans yet</strong>
+        Books checked out from the <a asp-controller="Browse" asp-action="Index">catalog</a> will appear here.
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Checked out</th>
+                    <th>Due</th>
+                    <th>Returned</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var loan in Model.Loans.OrderByDescending(l => l.CheckedOutAt))
+                {
+                    <tr class="@(loan.IsOverdue && loan.ReturnedAt == null ? "table-danger" : "")">
+                        <td class="cell-title">@loan.Book?.Title</td>
+                        <td>@loan.CheckedOutAt.ToShortDateString()</td>
+                        <td>@loan.DueDate.ToShortDateString()</td>
+                        <td>@(loan.ReturnedAt?.ToShortDateString() ?? "—")</td>
+                        <td>
+                            @if (loan.ReturnedAt != null)
+                            {
+                                <span class="status-badge status-returned">Returned</span>
+                            }
+                            else if (loan.IsOverdue)
+                            {
+                                <span class="status-badge status-overdue">Overdue</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-out">Checked Out</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (loan.ReturnedAt == null)
+                            {
+                                <form asp-controller="User"
+                                      asp-action="ReturnBook"
+                                      asp-route-id="@loan.Id"
+                                      method="post">
+                                    <button type="submit" class="btn btn-success btn-sm text-nowrap">
+                                        Return Book
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 }
