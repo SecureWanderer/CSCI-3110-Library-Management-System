@@ -98,7 +98,7 @@ public class GenresApiController : ControllerBase
         var result = new GenreDto
         {
             Id = created.Id,
-            Name = created.Name
+            Name = name
         };
 
         return CreatedAtAction(nameof(GetOne), new { id = created.Id }, result);
