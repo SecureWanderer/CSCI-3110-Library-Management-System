@@ -38,7 +38,8 @@ Our web application will be a library management system. This system will allow 
 
 AI was used in the making of this project. The code and logic in most areas were made by us, however, we did use AI to help when we were unsure of what to do or when errors occurred.
 Some examples of how AI helped are:
-After getting an error "A possible object cycle was detected", AI was used to figure out the solution, which was utilizing DTOs in order prevent the Json encoder from looping between the navigation properties.
-Generate better or new comments.
-Generating Seed Data to populate the database.
-AI was heavily used to style the project with it generating/modifying CSS and HTML. This was done because the main focus of this project was not on the website's design but the actual logic.
+- After getting an error "A possible object cycle was detected", AI was used to figure out the solution, which was utilizing DTOs in order prevent the Json encoder from looping between the navigation properties.
+- General bug fixing.
+- Generate better or new comments.
+- Generating Seed Data to populate the database.
+- AI was heavily used to style the project with it generating/modifying CSS and HTML. This was done because the main focus of this project was not on the website's design but the actual logic.
