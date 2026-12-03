@@ -11,6 +11,10 @@ public class DbLoanRepository : ILoanRepository
 {
     private readonly ApplicationDbContext _context;
 
+    /// <summary>
+    /// Creates the repository.
+    /// </summary>
+    /// <param name="context">Database context used for every query.</param>
     public DbLoanRepository(ApplicationDbContext context)
     {
         _context = context;
@@ -19,6 +23,9 @@ public class DbLoanRepository : ILoanRepository
     /// <summary>
     /// Saves a new loan of the given book to the given user.
     /// </summary>
+    /// <param name="loan">The loan, with its checkout and due dates already set.</param>
+    /// <param name="bookId">Id of the book being checked out.</param>
+    /// <param name="userId">Identity id of the borrower.</param>
     /// <returns>The saved loan, or null if the book or user does not exist.</returns>
     public async Task<Loan?> CreateAsync(Loan loan, int bookId, string userId)
     {
@@ -47,6 +54,7 @@ public class DbLoanRepository : ILoanRepository
     /// <summary>
     /// Gets a loan by id, with its book and user loaded.
     /// </summary>
+    /// <param name="id">Id of the loan.</param>
     /// <returns>The loan, or null if none has that id.</returns>
     public async Task<Loan?> ReadAsync(int id)
     {
@@ -71,6 +79,8 @@ public class DbLoanRepository : ILoanRepository
     /// Copies the due date and return date from loan onto the
     /// loan with id oldId.
     /// </summary>
+    /// <param name="oldId">Id of the loan to update.</param>
+    /// <param name="loan">Holds the new values. Its own Id is ignored.</param>
     /// <returns>The updated loan, or null if none has that id.</returns>
     public async Task<Loan?> UpdateAsync(int oldId, Loan loan)
     {
@@ -89,6 +99,7 @@ public class DbLoanRepository : ILoanRepository
     /// <summary>
     /// Deletes a loan by id.
     /// </summary>
+    /// <param name="id">Id of the loan to delete.</param>
     /// <returns>True if a loan was deleted, false if none had that id.</returns>
     public async Task<bool> DeleteAsync(int id)
     {
@@ -106,6 +117,7 @@ public class DbLoanRepository : ILoanRepository
     /// <summary>
     /// Checks whether the book has a loan that has not been returned.
     /// </summary>
+    /// <param name="bookId">Id of the book to check.</param>
     public async Task<bool> IsCheckedOutAsync(int bookId)
     {
         return await _context.Loans

@@ -3,18 +3,48 @@
     ViewData["Title"] = "Employee Dashboard";
 }
 
-<h1>Employee Dashboard</h1>
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Staff</span>
+        <h1>Employee Dashboard</h1>
+        <p class="subtitle">An overview of patrons and circulation.</p>
+    </div>
+</div>
 
-<ul class="list-group mb-3">
-    <li class="list-group-item">Users: @Model.UserCount</li>
-    <li class="list-group-item">Employees: @Model.EmployeeCount</li>
-    <li class="list-group-item">Books checked out: @Model.CheckedOutCount</li>
-    <li class="list-group-item">Overdue: @Model.OverdueCount</li>
-</ul>
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-label">Users</div>
+        <div class="stat-value">@Model.UserCount</div>
+    </div>
+    <div class="stat-card tile-slate">
+        <div class="stat-label">Employees</div>
+        <div class="stat-value">@Model.EmployeeCount</div>
+    </div>
+    <div class="stat-card tile-gold">
+        <div class="stat-label">Books checked out</div>
+        <div class="stat-value">@Model.CheckedOutCount</div>
+    </div>
+    <div class="stat-card tile-burgundy">
+        <div class="stat-label">Overdue</div>
+        <div class="stat-value @(Model.OverdueCount > 0 ? "text-danger" : "")">@Model.OverdueCount</div>
+    </div>
+</div>
 
-<a class="btn btn-primary" asp-controller="User" asp-action="Index">Manage users</a>
-@if (User.IsInRole("Admin"))
-{
-    <a class="btn btn-secondary" asp-action="Index">Manage employees</a>
-}
-<a class="btn btn-secondary" asp-controller="Book" asp-action="Index">Books</a>
+<h2 class="section-title">Quick actions</h2>
+<div class="shelf-grid">
+    <a class="shelf-tile" asp-controller="User" asp-action="Index">
+        <span class="tile-title">Manage users</span>
+        <span class="tile-text">View patron accounts and their loan history.</span>
+    </a>
+    <a class="shelf-tile tile-gold" asp-controller="Book" asp-action="Index">
+        <span class="tile-title">Books</span>
+        <span class="tile-text">Add, edit, and remove books in the collection.</span>
+    </a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="shelf-tile tile-slate" asp-action="Index">
+            <span class="tile-title">Manage employees</span>
+            <span class="tile-text">Promote patrons to staff or remove employee access.</span>
+        </a>
+    }
+</div>

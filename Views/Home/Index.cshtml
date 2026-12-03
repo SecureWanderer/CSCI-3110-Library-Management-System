@@ -2,18 +2,38 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Library Management System</h1>
-    @if (User.IsInRole("Employee"))
-    {
-        <a class="btn btn-primary" asp-controller="Employee" asp-action="Dashboard">Employee Dashboard</a>
-    }
-    else if (User.Identity?.IsAuthenticated == true)
-    {
-        <a class="btn btn-primary" asp-controller="User" asp-action="Details">My Account</a>
-    }
+<section class="lib-hero">
+    <h1>Library Management System</h1>
+    <p>Browse the collection, check out books, and keep track of your loans, all in one place.</p>
+</section>
 
-    <a asp-controller="Checkout" asp-action="Index" class="btn btn-primary">
-        Browse Available Books
-    </a>
-</div>
+<section class="mt-5">
+    <h2 class="section-title">Get started</h2>
+    <div class="shelf-grid">
+        <a class="shelf-tile" asp-controller="Browse" asp-action="Index">
+            <span class="tile-title">Search the catalog</span>
+            <span class="tile-text">See every book currently on the shelves and check one out.</span>
+        </a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a class="shelf-tile tile-gold" asp-controller="User" asp-action="Details">
+                <span class="tile-title">My loans</span>
+                <span class="tile-text">Review due dates and return the books you have borrowed.</span>
+            </a>
+        }
+        else
+        {
+            <a class="shelf-tile tile-gold" asp-area="Identity" asp-page="/Account/Register">
+                <span class="tile-title">Get a library card</span>
+                <span class="tile-text">Create an account to start borrowing books.</span>
+            </a>
+        }
+        @if (User.IsInRole("Employee"))
+        {
+            <a class="shelf-tile tile-burgundy" asp-controller="Book" asp-action="Index">
+                <span class="tile-title">Manage collection</span>
+                <span class="tile-text">Add, edit, and remove books from the library.</span>
+            </a>
+        }
+    </div>
+</section>

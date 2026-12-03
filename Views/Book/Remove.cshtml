@@ -1,23 +1,26 @@
 @{ ViewData["Title"] = "Remove Book"; }
 
-<h1>Remove Book</h1>
-
-<p>Enter the ID of the book you want to remove.</p>
-
-@if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger" role="alert"> @TempData["ErrorMessage"] </div> }
-
-@if (TempData["SuccessMessage"] != null) { <div class="alert alert-success" role="alert"> @TempData["SuccessMessage"] </div> }
-
-<form asp-controller="Book" asp-action="ConfirmRemove" method="get">
-
-<div>
-    <label for="id">Book ID:</label>
-    <input type="number" id="id" name="id" min="1" required />
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Collection</span>
+        <h1>Remove Book</h1>
+        <p class="subtitle">Enter the ID of the book you want to remove.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-controller="Book" asp-action="Index" class="btn btn-secondary">Return</a>
+    </div>
 </div>
 
-<button type="submit" class="btn btn-danger">Find Book</button>
+@if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger lookup-panel" role="alert"> @TempData["ErrorMessage"] </div> }
 
+@if (TempData["SuccessMessage"] != null) { <div class="alert alert-success lookup-panel" role="alert"> @TempData["SuccessMessage"] </div> }
 
-</form>
-
-<a asp-controller="Book" asp-action="Index">Return</a>
+<div class="lib-card lookup-panel">
+    <form asp-controller="Book" asp-action="ConfirmRemove" method="get">
+        <label for="id" class="form-label">Book ID</label>
+        <div class="input-group">
+            <input type="number" id="id" name="id" min="1" required class="form-control" placeholder="e.g. 42" />
+            <button type="submit" class="btn btn-danger">Find Book</button>
+        </div>
+    </form>
+</div>

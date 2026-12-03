@@ -1,69 +1,84 @@
-@model CSCI_3110_Library_Management_System.Models.ViewModels.AddBookViewModel 
+@model CSCI_3110_Library_Management_System.Models.AddBookViewModel
 @using CSCI_3110_Library_Management_System.Models.Entities
 
 @{ ViewData["Title"] = "Edit Book"; }
 
-<h1>Edit Book</h1>
-
-<form asp-controller="Book" asp-action="Edit" method="post">
-
-<input type="hidden" asp-for="BookId" />
-
-<div>
-    <label asp-for="Isbn">ISBN:</label>
-    <input asp-for="Isbn" />
-    <span asp-validation-for="Isbn"></span>
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Collection &middot; Book #@Model.BookId</span>
+        <h1>Edit Book</h1>
+        <p class="subtitle">Update the catalog record for this title.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-controller="Book" asp-action="Update" class="btn btn-secondary">Cancel</a>
+    </div>
 </div>
 
-<div>
-    <label asp-for="Title">Title:</label>
-    <input asp-for="Title" />
-    <span asp-validation-for="Title"></span>
+<div class="lib-card form-panel">
+    <form asp-controller="Book" asp-action="Edit" method="post">
+
+        <input type="hidden" asp-for="BookId" />
+        <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Isbn" class="form-label">ISBN</label>
+                <input asp-for="Isbn" class="form-control" />
+                <span asp-validation-for="Isbn"></span>
+            </div>
+
+            <div class="col-md-8">
+                <label asp-for="Title" class="form-label">Title</label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="AuthorNames" class="form-label">Authors</label>
+                <input asp-for="AuthorNames" class="form-control"
+                       placeholder="J.R.R. Tolkien, C.S. Lewis" />
+                <div class="form-text">Separate multiple authors with commas.</div>
+                <span asp-validation-for="AuthorNames"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="ReleaseDate" class="form-label">Release Date</label>
+                <input asp-for="ReleaseDate" type="date" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Section" class="form-label">Section</label>
+                <input asp-for="Section" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Shelf" class="form-label">Shelf</label>
+                <input asp-for="Shelf" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Condition" class="form-label">Condition</label>
+                <select asp-for="Condition" class="form-select"
+                        asp-items="Html.GetEnumSelectList<BookCondition>()">
+                </select>
+            </div>
+
+            <div class="col-md-8">
+                <label asp-for="GenreIds" class="form-label">Genres</label>
+                <select asp-for="GenreIds" class="form-select"
+                        asp-items="Model.Genres"
+                        multiple size="5">
+                </select>
+                <div class="form-text">Hold Ctrl (Cmd on Mac) to select more than one.</div>
+                <span asp-validation-for="GenreIds"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a asp-controller="Book" asp-action="Update" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
 </div>
-
-<div>
-    <label asp-for="AuthorNames">Authors:</label>
-    <input asp-for="AuthorNames"
-           placeholder="J.R.R. Tolkien, C.S. Lewis" />
-    <span asp-validation-for="AuthorNames"></span>
-</div>
-
-<div>
-    <label asp-for="ReleaseDate">Release Date:</label>
-    <input asp-for="ReleaseDate" type="date" />
-</div>
-
-<div>
-    <label asp-for="Section">Section:</label>
-    <input asp-for="Section" />
-</div>
-
-<div>
-    <label asp-for="Shelf">Shelf:</label>
-    <input asp-for="Shelf" />
-</div>
-
-<div>
-    <label asp-for="Condition">Condition:</label>
-    <select asp-for="Condition"
-            asp-items="Html.GetEnumSelectList<BookCondition>()">
-    </select>
-</div>
-
-<div>
-    <label asp-for="GenreIds">Genres:</label>
-    <select asp-for="GenreIds"
-            asp-items="Model.Genres"
-            multiple>
-    </select>
-    <span asp-validation-for="GenreIds"></span>
-</div>
-
-<button type="submit">Save Changes</button>
-
-
-</form>
-
-<a asp-controller="Book" asp-action="Update">Cancel</a>
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

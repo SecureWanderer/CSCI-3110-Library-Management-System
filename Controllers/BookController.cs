@@ -3,12 +3,16 @@ using Microsoft.AspNetCore.Mvc;
 using CSCI_3110_Library_Management_System.Models;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using CSCI_3110_Library_Management_System.Models.Entities;
-using CSCI_3110_Library_Management_System.Models.ViewModels;
 using CSCI_3110_Library_Management_System.Services;
 using Microsoft.AspNetCore.Authorization;
 
 namespace CSCI_3110_Library_Management_System.Controllers;
 
+/// <summary>
+/// Employee-only pages for managing the book collection: adding, editing,
+/// viewing, and removing books, plus a list of books currently checked out.
+/// </summary>
+[Authorize(Roles = "Employee")]
 public class BookController : Controller
 {
     private readonly ILoanRepository _loanRepo;
@@ -18,6 +22,15 @@ public class BookController : Controller
     private readonly IBookAuthorRepository _bookAuthorRepo;
     private readonly IBookGenreRepository _bookGenreRepo;
 
+    /// <summary>
+    /// Creates the controller with the repositories it needs.
+    /// </summary>
+    /// <param name="bookRepo">Reads and changes books.</param>
+    /// <param name="authorRepo">Reads authors and creates new ones when a book lists an unknown author.</param>
+    /// <param name="genreRepo">Reads genres for the genre list and validation.</param>
+    /// <param name="bookAuthorRepo">Links books to authors.</param>
+    /// <param name="bookGenreRepo">Links books to genres.</param>
+    /// <param name="loanRepo">Reads loans for the checked-out list.</param>
     public BookController(
         IBookRepository bookRepo,
         IAuthorRepository authorRepo,
@@ -34,23 +47,32 @@ public class BookController : Controller
         _loanRepo = loanRepo;
     }
 
-    
-    
+    /// <summary>
+    /// Shows the book management menu, with links to each book page.
+    /// </summary>
     public IActionResult Index()
     {
         return View();
     }
 
+    /// <summary>
+    /// Shows the Add Book form with the genre list filled in.
+    /// </summary>
     [HttpGet]
-    public async Task<IActionResult> Add() // Displays the Add Books page
+    public async Task<IActionResult> Add()
     {
         var model = new AddBookViewModel();
 
-        await PopulateDropdowns(model); // Gets existing genres for genre drop down
+        // Fill the genre list with the existing genres.
+        await PopulateDropdowns(model);
 
         return View(model);
     }
 
+    /// <summary>
+    /// Fills the model's genre list with every genre, for the Add and Edit forms.
+    /// </summary>
+    /// <param name="model">The form model to fill.</param>
     private async Task PopulateDropdowns(AddBookViewModel model)
     {
         var genres = await _genreRepo.ReadAllAsync();
@@ -62,10 +84,50 @@ public class BookController : Controller
         });
     }
 
+    /// <summary>
+    /// Creates a book from the Add form. Each listed author is matched to an
+    /// existing author by name (ignoring case) or created if new, then linked
+    /// to the book along with the selected genres.
+    /// </summary>
+    /// <param name="model">The submitted form. AuthorNames is a comma-separated
+    /// list of "First Last" names.</param>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Add(AddBookViewModel model)
     {
+        // Validate author names before making database changes.
+        // Split the list on commas, trim each name, and drop blanks and duplicates.
+        var authorNames = model.AuthorNames
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(name => name.Trim())
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        foreach (var name in authorNames)
+        {
+            var parts = name.Split(
+                ' ',
+                StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length < 2)
+            {
+                ModelState.AddModelError(
+                    nameof(model.AuthorNames),
+                    $"Please enter a first and last name for {name}.");
+            }
+        }
+
+        // Validate that the selected genres exist.
+        var availableGenres = await _genreRepo.ReadAllAsync();
+
+        if (model.GenreIds.Except(availableGenres.Select(g => g.Id)).Any())
+        {
+            ModelState.AddModelError(
+                nameof(model.GenreIds),
+                "One or more selected genres do not exist.");
+        }
+
         if (!ModelState.IsValid)
         {
             await PopulateDropdowns(model);
@@ -85,13 +147,6 @@ public class BookController : Controller
 
         var createdBook = await _bookRepo.CreateAsync(book);
 
-        // Split author names
-        var authorNames = model.AuthorNames
-            .Split(',', StringSplitOptions.RemoveEmptyEntries)
-            .Select(name => name.Trim())
-            .Where(name => !string.IsNullOrWhiteSpace(name))
-            .Distinct(StringComparer.OrdinalIgnoreCase);
-
         // Retrieve existing authors
         var existingAuthors = await _authorRepo.ReadAllAsync();
 
@@ -101,16 +156,7 @@ public class BookController : Controller
                 ' ',
                 StringSplitOptions.RemoveEmptyEntries);
 
-            if (nameParts.Length < 2)
-            {
-                ModelState.AddModelError(
-                    nameof(model.AuthorNames),
-                    $"Please enter a first and last name for {authorName}.");
-
-                await PopulateDropdowns(model);
-                return View(model);
-            }
-
+            // The first word is the first name; the rest is the last name.
             var firstName = nameParts[0];
             var lastName = string.Join(" ", nameParts.Skip(1));
 
@@ -127,6 +173,9 @@ public class BookController : Controller
                     FirstName = firstName,
                     LastName = lastName
                 });
+
+                // Remember the new author so a repeat name is not created twice.
+                existingAuthors = existingAuthors.Append(author).ToList();
             }
 
             // Connect author to book
@@ -148,12 +197,20 @@ public class BookController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Shows the lookup page where an employee enters the ID of a book to edit.
+    /// </summary>
     [HttpGet]
     public IActionResult Update()
     {
         return View();
     }
 
+    /// <summary>
+    /// Shows the Edit form filled in with the book's current details, authors,
+    /// and genres.
+    /// </summary>
+    /// <param name="id">Id of the book to edit.</param>
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -174,6 +231,7 @@ public class BookController : Controller
             Shelf = book.Shelf,
             Condition = book.Condition,
 
+            // Rebuild the comma-separated author list the form expects.
             AuthorNames = string.Join(", ",
                 book.BookAuthors.Select(ba =>
                     $"{ba.Author!.FirstName} {ba.Author.LastName}")),
@@ -188,11 +246,19 @@ public class BookController : Controller
         return View(model);
     }
 
+    /// <summary>
+    /// Saves changes from the Edit form. The book's details are updated, and
+    /// its author and genre links are replaced with the submitted ones. New
+    /// author names are created as authors.
+    /// </summary>
+    /// <param name="model">The submitted form. BookId picks the book to update,
+    /// and AuthorNames is a comma-separated list of "First Last" names.</param>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(AddBookViewModel model)
     {
         // Validate author names before making database changes.
+        // Split the list on commas, trim each name, and drop blanks and duplicates.
         var authorNames = model.AuthorNames
             .Split(',', StringSplitOptions.RemoveEmptyEntries)
             .Select(name => name.Trim())
@@ -266,9 +332,11 @@ public class BookController : Controller
                 ' ',
                 StringSplitOptions.RemoveEmptyEntries);
 
+            // The first word is the first name; the rest is the last name.
             var firstName = parts[0];
             var lastName = string.Join(" ", parts.Skip(1));
 
+            // Reuse a matching author, or create one if none exists.
             var author = existingAuthors.FirstOrDefault(a =>
                 a.FirstName.Equals(
                     firstName, StringComparison.OrdinalIgnoreCase) &&
@@ -310,12 +378,20 @@ public class BookController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Shows the lookup page where an employee enters the ID of a book to view.
+    /// </summary>
     [HttpGet]
     public IActionResult Details()
     {
         return View();
     }
 
+    /// <summary>
+    /// Shows a book's full details. If no book has the ID, returns to the
+    /// lookup page with an error message.
+    /// </summary>
+    /// <param name="id">Id of the book to show.</param>
     [HttpGet]
     public async Task<IActionResult> ShowDetails(int id)
     {
@@ -330,12 +406,20 @@ public class BookController : Controller
         return View(book);
     }
 
+    /// <summary>
+    /// Shows the lookup page where an employee enters the ID of a book to remove.
+    /// </summary>
     [HttpGet]
     public IActionResult Remove()
     {
         return View();
     }
 
+    /// <summary>
+    /// Shows the book so the employee can confirm removing it. If no book has
+    /// the ID, returns to the lookup page with an error message.
+    /// </summary>
+    /// <param name="id">Id of the book to remove.</param>
     [HttpGet]
     public async Task<IActionResult> ConfirmRemove(int id)
     {
@@ -350,6 +434,12 @@ public class BookController : Controller
         return View(book);
     }
 
+    /// <summary>
+    /// Deletes the book, then returns to the lookup page with a success or
+    /// error message. The book's loans and author/genre links are deleted
+    /// with it (cascade).
+    /// </summary>
+    /// <param name="id">Id of the book to delete.</param>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
@@ -369,12 +459,9 @@ public class BookController : Controller
         return RedirectToAction(nameof(Remove));
     }
 
-    [HttpPost]
-    public IActionResult Overdue()
-    {
-        return View();
-    }
-
+    /// <summary>
+    /// Lists every loan that has not been returned, soonest due date first.
+    /// </summary>
     [HttpGet]
     [Authorize(Roles = "Employee")]
     public async Task<IActionResult> CheckedOut()

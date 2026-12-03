@@ -5,38 +5,53 @@
     ViewData["Title"] = "Confirm Book Removal";
 }
 
-<h1>@ViewData["Title"]</h1>
-
-<h3>Are you sure you want to remove this book?</h3>
-
-<div>
-    <p><strong>Book ID:</strong> @Model.Id</p>
-
-    <p><strong>ISBN:</strong> @Model.Isbn</p>
-
-    <p><strong>Title:</strong> @Model.Title</p>
-
-    <p><strong>Release Date:</strong> @Model.ReleaseDate.ToShortDateString()</p>
-
-    <p><strong>Section:</strong> @Model.Section</p>
-
-    <p><strong>Shelf:</strong> @Model.Shelf</p>
-
-    <p><strong>Condition:</strong> @Model.Condition</p>
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Collection</span>
+        <h1>@ViewData["Title"]</h1>
+    </div>
 </div>
 
-<form asp-controller="Book" asp-action="Delete"
-      method="post">
+<div class="alert alert-warning form-panel" role="alert">
+    <strong>Are you sure you want to remove this book?</strong> This permanently deletes its catalog record.
+</div>
 
-    <input type="hidden" name="id" value="@Model.Id" />
+<div class="catalog-card form-panel">
+    <h2>@Model.Title</h2>
 
-    <button type="submit" class="btn btn-danger">
-        Confirm Removal
-    </button>
+    <dl class="record-list">
+        <dt>Book ID</dt>
+        <dd>@Model.Id</dd>
 
-    <a asp-controller="Book" asp-action="Remove"
-       class="btn btn-secondary">
-        Cancel
-    </a>
+        <dt>ISBN</dt>
+        <dd class="cell-mono">@Model.Isbn</dd>
 
-</form>
+        <dt>Release Date</dt>
+        <dd>@Model.ReleaseDate.ToShortDateString()</dd>
+
+        <dt>Section</dt>
+        <dd>@Model.Section</dd>
+
+        <dt>Shelf</dt>
+        <dd>@Model.Shelf</dd>
+
+        <dt>Condition</dt>
+        <dd>@Model.Condition</dd>
+    </dl>
+
+    <form asp-controller="Book" asp-action="Delete"
+          method="post" class="d-flex gap-2 mt-4">
+
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <button type="submit" class="btn btn-danger">
+            Confirm Removal
+        </button>
+
+        <a asp-controller="Book" asp-action="Remove"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+</div>

@@ -18,6 +18,11 @@ public class UserController : Controller
     private readonly UserManager<AppUser> _userManager;
     private readonly ILoanRepository _loanRepo;
 
+    /// <summary>
+    /// Creates the controller with the services it needs.
+    /// </summary>
+    /// <param name="userManager">Identity service for finding and updating users.</param>
+    /// <param name="loanRepo">Reads and updates loans when a book is returned.</param>
     public UserController(
         UserManager<AppUser> userManager,
         ILoanRepository loanRepo)
@@ -76,6 +81,7 @@ public class UserController : Controller
     /// <summary>
     /// Shows the form for the signed-in user to edit their name.
     /// </summary>
+    /// <remarks>Users can only edit their own name, so no id is taken.</remarks>
     public async Task<IActionResult> Edit()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -92,6 +98,7 @@ public class UserController : Controller
     /// Saves the signed-in user's trimmed first and last name, then returns
     /// to their details page.
     /// </summary>
+    /// <param name="vm">The submitted first and last name.</param>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(EditUserViewModel vm)
@@ -116,9 +123,11 @@ public class UserController : Controller
 
 
     /// <summary>
-    /// Returns an active loan for the signed-in user.
-    /// Employees may also return loans for other users.
+    /// Marks a loan returned, then goes back to the borrower's details page
+    /// with a success or error message. Users can only return their own
+    /// loans; employees can return anyone's.
     /// </summary>
+    /// <param name="id">Id of the loan to return.</param>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ReturnBook(int id)

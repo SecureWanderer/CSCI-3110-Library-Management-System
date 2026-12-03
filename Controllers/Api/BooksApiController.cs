@@ -18,6 +18,12 @@ public class BooksApiController : ControllerBase
     private readonly IBookAuthorRepository _bookAuthorRepo;
     private readonly IBookGenreRepository _bookGenreRepo;
 
+    /// <summary>
+    /// Creates the controller with the repositories it needs.
+    /// </summary>
+    /// <param name="bookRepo">Reads and changes books.</param>
+    /// <param name="bookAuthorRepo">Adds and removes book-author links.</param>
+    /// <param name="bookGenreRepo">Adds and removes book-genre links.</param>
     public BooksApiController(IBookRepository bookRepo,
         IBookAuthorRepository bookAuthorRepo,
         IBookGenreRepository bookGenreRepo)
@@ -28,6 +34,10 @@ public class BooksApiController : ControllerBase
     }
 
     // GET api/books
+    /// <summary>
+    /// Returns every book with its authors, genres, and whether it is
+    /// currently checked out. Used by the catalog page.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -61,6 +71,11 @@ public class BooksApiController : ControllerBase
     }
 
     // GET api/books/5
+    /// <summary>
+    /// Returns one book with its authors, genres, and checkout status, or 404
+    /// if not found.
+    /// </summary>
+    /// <param name="id">Id of the book.</param>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetOne(int id)
     {
@@ -98,6 +113,11 @@ public class BooksApiController : ControllerBase
     }
 
     // POST api/books
+    /// <summary>
+    /// Creates a book without authors or genres; link those afterward with
+    /// the authors and genres endpoints. Returns 201 with the new book.
+    /// </summary>
+    /// <param name="request">The book's details.</param>
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Employee")]
@@ -133,6 +153,12 @@ public class BooksApiController : ControllerBase
     }
 
     // PUT api/books/5
+    /// <summary>
+    /// Replaces a book's details. Its author and genre links are unchanged.
+    /// Returns 204, or 404 if not found.
+    /// </summary>
+    /// <param name="id">Id of the book to update.</param>
+    /// <param name="request">The new details.</param>
     [HttpPut("{id:int}")]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Employee")]
@@ -156,6 +182,11 @@ public class BooksApiController : ControllerBase
     }
 
     // DELETE api/books/5
+    /// <summary>
+    /// Deletes a book. Returns 204, or 404 if not found. Also deletes the
+    /// book's loans and its author/genre links (cascade).
+    /// </summary>
+    /// <param name="id">Id of the book to delete.</param>
     [HttpDelete("{id:int}")]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Employee")]
@@ -171,6 +202,12 @@ public class BooksApiController : ControllerBase
     }
 
     // POST api/books/5/authors/3
+    /// <summary>
+    /// Links an author to a book. Returns the new link, or 400 if either does
+    /// not exist or they are already linked.
+    /// </summary>
+    /// <param name="bookId">Id of the book.</param>
+    /// <param name="authorId">Id of the author to add.</param>
     [HttpPost("{bookId:int}/authors/{authorId:int}")]
     [Authorize(Roles = "Employee")]
     [ValidateAntiForgeryToken]
@@ -193,6 +230,12 @@ public class BooksApiController : ControllerBase
     }
 
     // DELETE api/books/5/authors/12  (12 is the BookAuthorId)
+    /// <summary>
+    /// Removes an author link from a book. The author itself is kept.
+    /// Returns 204, or 404 if the link does not exist or belongs to another book.
+    /// </summary>
+    /// <param name="bookId">Id of the book.</param>
+    /// <param name="bookAuthorId">Id of the book-author link, not the author.</param>
     [HttpDelete("{bookId:int}/authors/{bookAuthorId:int}")]
     [Authorize(Roles = "Employee")]
     [ValidateAntiForgeryToken]
@@ -209,6 +252,12 @@ public class BooksApiController : ControllerBase
     }
 
     // POST api/books/5/genres/2
+    /// <summary>
+    /// Links a genre to a book. Returns the new link, or 400 if either does
+    /// not exist or they are already linked.
+    /// </summary>
+    /// <param name="bookId">Id of the book.</param>
+    /// <param name="genreId">Id of the genre to add.</param>
     [HttpPost("{bookId:int}/genres/{genreId:int}")]
     [Authorize(Roles = "Employee")]
     [ValidateAntiForgeryToken]
@@ -231,7 +280,12 @@ public class BooksApiController : ControllerBase
     }
 
     // DELETE api/books/5/genres/8  (8 is the BookGenreId)
-    // Also deletes the book's loans and its author/genre links (cascade).
+    /// <summary>
+    /// Removes a genre link from a book. The genre itself is kept.
+    /// Returns 204, or 404 if the link does not exist or belongs to another book.
+    /// </summary>
+    /// <param name="bookId">Id of the book.</param>
+    /// <param name="bookGenreId">Id of the book-genre link, not the genre.</param>
     [HttpDelete("{bookId:int}/genres/{bookGenreId:int}")]
     [Authorize(Roles = "Employee")]
     [ValidateAntiForgeryToken]

@@ -1,50 +1,63 @@
 @model IEnumerable<CSCI_3110_Library_Management_System.Models.UserListItemViewModel>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Employees";
     var adminIds = (List<string>?)ViewData["AdminIds"] ?? [];
 }
 
-<h1>Index</h1>
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Staff</span>
+        <h1>Employees</h1>
+        <p class="subtitle">Library staff with access to the employee tools.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Dashboard" class="btn btn-secondary">Dashboard</a>
+        <a asp-action="Add" class="btn btn-primary">Add Employee</a>
+    </div>
+</div>
 
-<p>
-    <a asp-action="Add">Add Employee</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.FirstName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.LastName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
+<div class="table-wrap">
+    <table class="table table-striped table-hover">
+        <thead>
             <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.FirstName)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.LastName)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Email)
-                </td>
-                <td>
-                    @if (!adminIds.Contains(item.Id))
-                    {
-                        <a asp-action="Remove" asp-route-id="@item.Id">Remove</a>
-                    }
-                </td>
+                <th>
+                    @Html.DisplayNameFor(model => model.FirstName)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.LastName)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Email)
+                </th>
+                <th></th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.FirstName)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.LastName)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Email)
+                    </td>
+                    <td class="text-end">
+                        @if (!adminIds.Contains(item.Id))
+                        {
+                            <a asp-action="Remove" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Remove</a>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-returned">Admin</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
