@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CSCI_3110_Library_Management_System.Services;
 
 /// <summary>
-///  EF Implementation of IBookGenreRepository
+/// EF Core implementation of IBookGenreRepository.
 /// </summary>
 public class DbBookGenreRepository : IBookGenreRepository
 {
@@ -16,8 +16,19 @@ public class DbBookGenreRepository : IBookGenreRepository
         _context = context;
     }
 
+    /// <summary>
+    /// Links the book to the genre.
+    /// </summary>
+    /// <returns>The saved link, or null if the book or genre does not exist
+    /// or they are already linked.</returns>
     public async Task<BookGenre?> CreateAsync(BookGenre bookGenre, int bookId, int genreId)
     {
+        bool alreadyLinked = await _context.BookGenres
+            .AnyAsync(bg => bg.BookId == bookId && bg.GenreId == genreId);
+        if (alreadyLinked)
+        {
+            return null;
+        }
         var book = await _context.Books.FindAsync(bookId);
         if (book == null)
         {
@@ -38,6 +49,10 @@ public class DbBookGenreRepository : IBookGenreRepository
         return bookGenre;
     }
 
+    /// <summary>
+    /// Deletes a link by id. The book and genre remain.
+    /// </summary>
+    /// <returns>True if a link was deleted, false if none had that id.</returns>
     public async Task<bool> DeleteAsync(int id)
     {
         var existing = await _context.BookGenres.FindAsync(id);
@@ -50,6 +65,9 @@ public class DbBookGenreRepository : IBookGenreRepository
         return true;
     }
 
+    /// <summary>
+    /// Gets every book-genre link, with its book and genre loaded.
+    /// </summary>
     public async Task<IEnumerable<BookGenre>> ReadAllAsync()
     {
         return await _context.BookGenres
@@ -58,6 +76,10 @@ public class DbBookGenreRepository : IBookGenreRepository
             .ToListAsync();
     }
 
+    /// <summary>
+    /// Gets a link by id, with its book and genre loaded.
+    /// </summary>
+    /// <returns>The link, or null if none has that id.</returns>
     public async Task<BookGenre?> ReadAsync(int id)
     {
         return await _context.BookGenres

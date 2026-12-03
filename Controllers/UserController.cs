@@ -4,51 +4,43 @@ using CSCI_3110_Library_Management_System.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CSCI_3110_Library_Management_System.Controllers;
 
 /// <summary>
-/// Pages for library users: viewing and editing your own account, and for
-/// employees, searching users and clearing overdue loans.
+/// Pages for library users: viewing and editing your own account. Employees
+/// can also list all users and view any user's account.
 /// </summary>
 [Authorize]
 public class UserController : Controller
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly ILoanRepository _loanRepo;
-    private readonly IUserRepository _userRepo;
-    private readonly IConfiguration _config;
 
-    public UserController(UserManager<AppUser> userManager, ILoanRepository loanRepo, IUserRepository userRepo, IConfiguration config)
+    public UserController(UserManager<AppUser> userManager)
     {
         _userManager = userManager;
-        _loanRepo = loanRepo;
-        _userRepo = userRepo;
-        _config = config;
     }
 
     /// <summary>
-    /// Lists all users for employees. The view's AJAX search uses the API base
-    /// address from the "UserApi:BaseAddress" setting.
+    /// Lists all users for employees.
     /// </summary>
     [Authorize(Roles = "Employee")]
     public async Task<IActionResult> Index()
     {
-        ViewData["ApiBaseAddress"] = _config["UserApi:BaseAddress"];
-        var users = await _userRepo.ReadAllAsync();
-        return View(users);
-    }
+        var users = await _userManager.Users
+            .OrderBy(u => u.LastName)
+            .ThenBy(u => u.FirstName)
+            .Select(u => new UserListItemViewModel
+            {
+                Id = u.Id,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                Email = u.Email ?? String.Empty
+            })
+        .ToListAsync();
 
-    /// <summary>
-    /// AJAX endpoint that returns users matching the search term as JSON
-    /// (id, first name, last name, and email only).
-    /// </summary>
-    /// <param name="searchTerm">Text to match against name or email; blank returns all users.</param>
-    [Authorize(Roles = "Employee")]
-    public async Task<IActionResult> Search(string? searchTerm)
-    {
-        var users = await _userRepo.SearchAsync(searchTerm);
-        return Json(users.Select(u => new { u.Id, u.FirstName, u.LastName, u.Email }));
+        return View(users);
     }
 
     /// <summary>
@@ -65,7 +57,10 @@ public class UserController : Controller
             return Forbid();
         }
 
-        var user = await _userRepo.ReadAsync(id!);
+        var user = await _userManager.Users
+            .Include(u => u.Loans)
+            .ThenInclude(l => l.Book)
+            .FirstOrDefaultAsync(u => u.Id == id);
         if (user == null)
         {
             return User.IsInRole("Employee") ? RedirectToAction(nameof(Index)) : RedirectToAction("Index", "Home");
@@ -113,52 +108,5 @@ public class UserController : Controller
 
         await _userManager.UpdateAsync(user);
         return RedirectToAction(nameof(Details));
-    }
-
-    /// <summary>
-    /// Shows the confirmation page for clearing an overdue loan. Shows an
-    /// error if the loan is not overdue.
-    /// </summary>
-    /// <param name="id">Id of the loan to clear.</param>
-    [Authorize(Roles = "Employee")]
-    public async Task<IActionResult> RemoveOverdue(int id)
-    {
-        var loan = await _loanRepo.ReadAsync(id);
-        if (loan == null)
-        {
-            return RedirectToAction(nameof(Index));
-
-        }
-        if (!loan.IsOverdue)
-        {
-            ModelState.AddModelError(string.Empty, "This loan is not overdue.");
-        }
-        return View(loan);
-    }
-
-    /// <summary>
-    /// Clears an overdue loan by marking it returned now, then goes back to the
-    /// borrower's details page. The loan record is kept, not deleted.
-    /// </summary>
-    /// <param name="id">Id of the loan to clear.</param>
-    [HttpPost, ActionName("RemoveOverdue")]
-    [ValidateAntiForgeryToken]
-    [Authorize(Roles = "Employee")]
-    public async Task<IActionResult> RemoveOverdueConfirmed(int id)
-    {
-        var loan = await _loanRepo.ReadAsync(id);
-        if (loan == null)
-        {
-            return RedirectToAction(nameof(Index));
-        }
-        if (!loan.IsOverdue)
-        {
-            ModelState.AddModelError(string.Empty, "This loan is not overdue.");
-            return View(loan);
-        }
-
-        loan.ReturnedAt = DateTime.UtcNow;
-        await _loanRepo.UpdateAsync(loan.Id, loan);
-        return RedirectToAction(nameof(Details), new { id = loan.UserId});
     }
 }

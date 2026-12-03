@@ -1,12 +1,12 @@
-@model IEnumerable<CSCI_3110_Library_Management_System.Models.Entities.AppUser>
+@model IEnumerable<CSCI_3110_Library_Management_System.Models.UserListItemViewModel>
 
 @{
-    ViewData["Title"] = "Employees";
+    ViewData["Title"] = "Index";
     var adminIds = (List<string>?)ViewData["AdminIds"] ?? [];
-
 }
 
-<h1>Employee Management</h1>
+<h1>Index</h1>
+
 <p>
     <a asp-action="Add">Add Employee</a>
 </p>
@@ -14,13 +14,13 @@
     <thead>
         <tr>
             <th>
-                First Name
+                @Html.DisplayNameFor(model => model.FirstName)
             </th>
             <th>
-                Last Name
+                @Html.DisplayNameFor(model => model.LastName)
             </th>
             <th>
-                Email
+                @Html.DisplayNameFor(model => model.Email)
             </th>
             <th></th>
         </tr>
