@@ -43,7 +43,7 @@
                 <td>
                     @if (loan.IsOverdue && User.IsInRole("Employee"))
                     {
-                        <a asp-action="RemoveOverdue" asp-route-id="@loan.Id">Remove hold</a>
+                        <a asp-action="" asp-route-id="@loan.Id">Remove hold</a>
                     }
                 </td>
             </tr>

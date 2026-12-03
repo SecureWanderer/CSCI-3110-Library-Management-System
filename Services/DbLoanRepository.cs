@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CSCI_3110_Library_Management_System.Services;
 
 /// <summary>
-///  EF Implementation of ILoanRepository
+/// EF Core implementation of ILoanRepository.
 /// </summary>
 public class DbLoanRepository : ILoanRepository
 {
@@ -101,5 +101,32 @@ public class DbLoanRepository : ILoanRepository
         _context.Loans.Remove(existing);
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    /// <summary>
+    /// Checks whether the book has a loan that has not been returned.
+    /// </summary>
+    public async Task<bool> IsCheckedOutAsync(int bookId)
+    {
+        return await _context.Loans
+            .AnyAsync(l => l.BookId == bookId && l.ReturnedAt == null);
+    }
+
+    /// <summary>
+    /// Counts loans that have not been returned.
+    /// </summary>
+    public async Task<int> CountOpenAsync()
+    {
+        return await _context.Loans.CountAsync(l => l.ReturnedAt == null);
+    }
+
+    /// <summary>
+    /// Counts loans that have not been returned and are past their due date.
+    /// </summary>
+    public async Task<int> CountOverdueAsync()
+    {
+        var now = DateTime.UtcNow;
+        return await _context.Loans
+            .CountAsync(l => l.ReturnedAt == null && l.DueDate < now);
     }
 }

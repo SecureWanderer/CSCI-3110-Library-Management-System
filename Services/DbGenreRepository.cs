@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CSCI_3110_Library_Management_System.Services;
 
 /// <summary>
-///  EF Implementation of IGenreRepository
+/// EF Core implementation of IGenreRepository.
 /// </summary>
 public class DbGenreRepository : IGenreRepository
 {
@@ -16,6 +16,10 @@ public class DbGenreRepository : IGenreRepository
         _context = context;
     }
 
+    /// <summary>
+    /// Saves a new genre.
+    /// </summary>
+    /// <returns>The saved genre with its new id.</returns>
     public async Task<Genre> CreateAsync(Genre genre)
     {
         _context.Genres.Add(genre);
@@ -23,6 +27,10 @@ public class DbGenreRepository : IGenreRepository
         return genre;
     }
 
+    /// <summary>
+    /// Deletes a genre by id. Its book links are removed with it.
+    /// </summary>
+    /// <returns>True if a genre was deleted, false if none had that id.</returns>
     public async Task<bool> DeleteAsync(int id)
     {
         var existing = await _context.Genres.FindAsync(id);
@@ -36,21 +44,33 @@ public class DbGenreRepository : IGenreRepository
         return true;
     }
 
+    /// <summary>
+    /// Gets every genre, with its book links loaded.
+    /// </summary>
     public async Task<IEnumerable<Genre>> ReadAllAsync()
     {
         return await _context.Genres
-            .Include(a => a.BookGenres)
+            .Include(g => g.BookGenres)
             .ToListAsync();
     }
 
+    /// <summary>
+    /// Gets a genre by id, with its book links and books loaded.
+    /// </summary>
+    /// <returns>The genre, or null if none has that id.</returns>
     public async Task<Genre?> ReadAsync(int id)
     {
         return await _context.Genres
-            .Include(a => a.BookGenres)
-            .ThenInclude(ba => ba.Book)
+            .Include(g => g.BookGenres)
+            .ThenInclude(bg => bg.Book)
             .FirstOrDefaultAsync(g => g.Id == id);
     }
 
+    /// <summary>
+    /// Copies the name from genre onto the
+    /// genre with id oldId.
+    /// </summary>
+    /// <returns>The updated genre, or null if none has that id.</returns>
     public async Task<Genre?> UpdateAsync(int oldId, Genre genre)
     {
         var existing = await _context.Genres.FindAsync(oldId);
