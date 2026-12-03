@@ -11,6 +11,10 @@ public class DbBookAuthorRepository : IBookAuthorRepository
 {
     private readonly ApplicationDbContext _context;
 
+    /// <summary>
+    /// Creates the repository.
+    /// </summary>
+    /// <param name="context">Database context used for every query.</param>
     public DbBookAuthorRepository(ApplicationDbContext context)
     {
         _context = context;
@@ -19,6 +23,9 @@ public class DbBookAuthorRepository : IBookAuthorRepository
     /// <summary>
     /// Links the book to the author.
     /// </summary>
+    /// <param name="bookAuthor">An empty link object to fill in and save.</param>
+    /// <param name="bookId">Id of the book to link.</param>
+    /// <param name="authorId">Id of the author to link.</param>
     /// <returns>The saved link, or null if the book or author does not exist
     /// or they are already linked.</returns>
     public async Task<BookAuthor?> CreateAsync(BookAuthor bookAuthor, int bookId, int authorId)
@@ -52,6 +59,7 @@ public class DbBookAuthorRepository : IBookAuthorRepository
     /// <summary>
     /// Deletes a link by id. The book and author remain.
     /// </summary>
+    /// <param name="id">Id of the link to delete.</param>
     /// <returns>True if a link was deleted, false if none had that id.</returns>
     public async Task<bool> DeleteAsync(int id)
     {
@@ -79,6 +87,7 @@ public class DbBookAuthorRepository : IBookAuthorRepository
     /// <summary>
     /// Gets a link by id, with its book and author loaded.
     /// </summary>
+    /// <param name="id">Id of the link.</param>
     /// <returns>The link, or null if none has that id.</returns>
     public async Task<BookAuthor?> ReadAsync(int id)
     {

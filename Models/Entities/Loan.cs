@@ -20,6 +20,7 @@ public class Loan
     [DataType(DataType.Date)]
     public DateTime? ReturnedAt { get; set; }
 
+    // Calculated each time it is read, so it is not stored in the database.
     [NotMapped]
     public bool IsOverdue => ReturnedAt == null && DueDate < DateTime.UtcNow;
 

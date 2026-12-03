@@ -11,6 +11,10 @@ public class DbGenreRepository : IGenreRepository
 {
     private readonly ApplicationDbContext _context;
 
+    /// <summary>
+    /// Creates the repository.
+    /// </summary>
+    /// <param name="context">Database context used for every query.</param>
     public DbGenreRepository(ApplicationDbContext context)
     {
         _context = context;
@@ -19,6 +23,7 @@ public class DbGenreRepository : IGenreRepository
     /// <summary>
     /// Saves a new genre.
     /// </summary>
+    /// <param name="genre">The genre to save. The database assigns its Id.</param>
     /// <returns>The saved genre with its new id.</returns>
     public async Task<Genre> CreateAsync(Genre genre)
     {
@@ -30,6 +35,7 @@ public class DbGenreRepository : IGenreRepository
     /// <summary>
     /// Deletes a genre by id. Its book links are removed with it.
     /// </summary>
+    /// <param name="id">Id of the genre to delete.</param>
     /// <returns>True if a genre was deleted, false if none had that id.</returns>
     public async Task<bool> DeleteAsync(int id)
     {
@@ -57,6 +63,7 @@ public class DbGenreRepository : IGenreRepository
     /// <summary>
     /// Gets a genre by id, with its book links and books loaded.
     /// </summary>
+    /// <param name="id">Id of the genre.</param>
     /// <returns>The genre, or null if none has that id.</returns>
     public async Task<Genre?> ReadAsync(int id)
     {
@@ -70,6 +77,8 @@ public class DbGenreRepository : IGenreRepository
     /// Copies the name from genre onto the
     /// genre with id oldId.
     /// </summary>
+    /// <param name="oldId">Id of the genre to update.</param>
+    /// <param name="genre">Holds the new values. Its own Id is ignored.</param>
     /// <returns>The updated genre, or null if none has that id.</returns>
     public async Task<Genre?> UpdateAsync(int oldId, Genre genre)
     {

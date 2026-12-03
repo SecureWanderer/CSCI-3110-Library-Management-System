@@ -16,12 +16,19 @@ public class AuthorsApiController : ControllerBase
 {
     private readonly IAuthorRepository _authorRepo;
 
+    /// <summary>
+    /// Creates the controller with the author repository.
+    /// </summary>
+    /// <param name="authorRepo">Reads and changes authors.</param>
     public AuthorsApiController(IAuthorRepository authorRepo)
     {
         _authorRepo = authorRepo;
     }
 
     // GET api/authors
+    /// <summary>
+    /// Returns every author with the number of books they wrote.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -39,6 +46,10 @@ public class AuthorsApiController : ControllerBase
     }
 
     // GET api/authors/5
+    /// <summary>
+    /// Returns one author and the books they wrote, or 404 if not found.
+    /// </summary>
+    /// <param name="id">Id of the author.</param>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetOne(int id)
     {
@@ -66,6 +77,10 @@ public class AuthorsApiController : ControllerBase
     }
 
     // POST api/authors
+    /// <summary>
+    /// Creates an author. Returns 201 with the new author and its address.
+    /// </summary>
+    /// <param name="request">The author's first and last name.</param>
     [HttpPost]
     [Authorize(Roles = "Employee")]
     [ValidateAntiForgeryToken]
@@ -90,6 +105,11 @@ public class AuthorsApiController : ControllerBase
     }
 
     // PUT api/authors/5
+    /// <summary>
+    /// Replaces an author's name. Returns 204, or 404 if not found.
+    /// </summary>
+    /// <param name="id">Id of the author to update.</param>
+    /// <param name="request">The new first and last name.</param>
     [HttpPut("{id:int}")]
     [Authorize(Roles = "Employee")]
     [ValidateAntiForgeryToken]
@@ -109,7 +129,11 @@ public class AuthorsApiController : ControllerBase
     }
 
     // DELETE api/authors/5
-    // The author's book links are removed with it (cascade); the books remain.
+    /// <summary>
+    /// Deletes an author. Returns 204, or 404 if not found. The author's book
+    /// links are removed with it (cascade); the books remain.
+    /// </summary>
+    /// <param name="id">Id of the author to delete.</param>
     [HttpDelete("{id:int}")]
     [Authorize(Roles = "Employee")]
     [ValidateAntiForgeryToken]

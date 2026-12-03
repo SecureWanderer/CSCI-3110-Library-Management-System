@@ -19,6 +19,10 @@ public class UsersApiController : ControllerBase
 {
     private readonly UserManager<AppUser> _userManager;
 
+    /// <summary>
+    /// Creates the controller with the Identity user manager.
+    /// </summary>
+    /// <param name="userManager">Identity service for reading users.</param>
     public UsersApiController(UserManager<AppUser> userManager)
     {
         _userManager = userManager;
@@ -26,6 +30,11 @@ public class UsersApiController : ControllerBase
 
     // GET api/users
     // GET api/users?search=ali
+    /// <summary>
+    /// Returns users sorted by last name, each with their count of open loans.
+    /// </summary>
+    /// <param name="search">Optional text to match against first name, last
+    /// name, or email (ignoring case).</param>
     [HttpGet]
     public async Task<IActionResult> GetAll(string? search)
     {
@@ -55,6 +64,11 @@ public class UsersApiController : ControllerBase
     }
 
     // GET api/users/{id}
+    /// <summary>
+    /// Returns one user with their full loan history, newest first, or 404 if
+    /// not found.
+    /// </summary>
+    /// <param name="id">Identity id of the user (a string, not a number).</param>
     [HttpGet("{id}")]
     public async Task<IActionResult> GetOne(string id)
     {

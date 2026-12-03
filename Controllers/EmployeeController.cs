@@ -17,6 +17,12 @@ public class EmployeeController : Controller
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly ILoanRepository _loanRepo;
+
+    /// <summary>
+    /// Creates the controller with the services it needs.
+    /// </summary>
+    /// <param name="userManager">Identity service for finding users and changing their roles.</param>
+    /// <param name="loanRepo">Counts open and overdue loans for the dashboard.</param>
     public EmployeeController(UserManager<AppUser> userManager, ILoanRepository loanRepo)
     {
         _userManager = userManager;

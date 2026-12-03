@@ -8,6 +8,7 @@ public interface ILoanRepository
 {
     Task<Loan?> CreateAsync(Loan loan, int bookId, string userId);
     Task<Loan?> ReadAsync(int id);
+    /// <summary>Gets every loan.</summary>
     Task<IEnumerable<Loan>> ReadAllAsync();
     Task<Loan?> UpdateAsync(int oldId, Loan loan);
     Task<bool> DeleteAsync(int id);

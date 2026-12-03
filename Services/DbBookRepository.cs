@@ -11,6 +11,10 @@ public class DbBookRepository : IBookRepository
 {
     private readonly ApplicationDbContext _context;
 
+    /// <summary>
+    /// Creates the repository.
+    /// </summary>
+    /// <param name="context">Database context used for every query.</param>
     public DbBookRepository(ApplicationDbContext context)
     {
         _context = context;
@@ -19,6 +23,7 @@ public class DbBookRepository : IBookRepository
     /// <summary>
     /// Saves a new book.
     /// </summary>
+    /// <param name="book">The book to save. The database assigns its Id.</param>
     /// <returns>The saved book with its new id.</returns>
     public async Task<Book> CreateAsync(Book book)
     {
@@ -30,6 +35,7 @@ public class DbBookRepository : IBookRepository
     /// <summary>
     /// Deletes a book by id. Its loans and author/genre links are removed with it.
     /// </summary>
+    /// <param name="id">Id of the book to delete.</param>
     /// <returns>True if a book was deleted, false if none had that id.</returns>
     public async Task<bool> DeleteAsync(int id)
     {
@@ -61,6 +67,7 @@ public class DbBookRepository : IBookRepository
     /// <summary>
     /// Gets a book by id, with its authors, genres, and loans loaded.
     /// </summary>
+    /// <param name="id">Id of the book.</param>
     /// <returns>The book, or null if none has that id.</returns>
     public async Task<Book?> ReadAsync(int id)
     {
@@ -77,6 +84,8 @@ public class DbBookRepository : IBookRepository
     /// Copies the editable fields from book onto the
     /// book with id oldId.
     /// </summary>
+    /// <param name="oldId">Id of the book to update.</param>
+    /// <param name="book">Holds the new values. Its own Id is ignored.</param>
     /// <returns>The updated book, or null if none has that id.</returns>
     public async Task<Book?> UpdateAsync(int oldId, Book book)
     {
