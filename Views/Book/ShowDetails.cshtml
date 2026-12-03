@@ -2,63 +2,82 @@
 
 @{ ViewData["Title"] = "Book Details"; }
 
-<h1>Book Details</h1>
-
-<div>
-<h3>@Model.Title</h3>
-
-<p><strong>Book ID:</strong> @Model.Id</p>
-
-<p><strong>ISBN:</strong> @Model.Isbn</p>
-
-<p><strong>Release Date:</strong> @Model.ReleaseDate.ToString("MMMM dd, yyyy")</p>
-
-<p><strong>Section:</strong> @Model.Section</p>
-
-<p><strong>Shelf:</strong> @Model.Shelf</p>
-
-<p><strong>Condition:</strong> @Model.Condition</p>
-
-<hr />
-
-<h4>Authors</h4>
-
-@if (Model.BookAuthors.Any())
-{
-    <ul>
-        @foreach (var bookAuthor in Model.BookAuthors)
-        {
-            <li>
-                @bookAuthor.Author!.FirstName
-                @bookAuthor.Author.LastName
-            </li>
-        }
-    </ul>
-}
-else
-{
-    <p>No authors listed.</p>
-}
-
-<h4>Genres</h4>
-
-@if (Model.BookGenres.Any())
-{
-    <ul>
-        @foreach (var bookGenre in Model.BookGenres)
-        {
-            <li>@bookGenre.Genre!.Name</li>
-        }
-    </ul>
-}
-else
-{
-    <p>No genres listed.</p>
-}
-
-
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Catalog Record</span>
+        <h1>Book Details</h1>
+    </div>
+    <div class="page-actions">
+        <a asp-controller="Book" asp-action="Details" class="btn btn-outline-primary">Search Another Book</a>
+        <a asp-controller="Book" asp-action="Index" class="btn btn-secondary">Return</a>
+    </div>
 </div>
 
-<a asp-controller="Book" asp-action="Details">Search Another Book</a>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="catalog-card">
+            <h2>@Model.Title</h2>
 
-<a asp-controller="Book" asp-action="Index">Return</a>
+            <dl class="record-list">
+                <dt>Book ID</dt>
+                <dd>@Model.Id</dd>
+
+                <dt>ISBN</dt>
+                <dd class="cell-mono">@Model.Isbn</dd>
+
+                <dt>Release Date</dt>
+                <dd>@Model.ReleaseDate.ToString("MMMM dd, yyyy")</dd>
+
+                <dt>Section</dt>
+                <dd>@Model.Section</dd>
+
+                <dt>Shelf</dt>
+                <dd>@Model.Shelf</dd>
+
+                <dt>Condition</dt>
+                <dd>@Model.Condition</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="lib-card mb-4">
+            <h4 class="section-title">Authors</h4>
+
+            @if (Model.BookAuthors.Any())
+            {
+                <ul class="tag-list">
+                    @foreach (var bookAuthor in Model.BookAuthors)
+                    {
+                        <li>
+                            @bookAuthor.Author!.FirstName
+                            @bookAuthor.Author.LastName
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No authors listed.</p>
+            }
+        </div>
+
+        <div class="lib-card">
+            <h4 class="section-title">Genres</h4>
+
+            @if (Model.BookGenres.Any())
+            {
+                <ul class="tag-list">
+                    @foreach (var bookGenre in Model.BookGenres)
+                    {
+                        <li>@bookGenre.Genre!.Name</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No genres listed.</p>
+            }
+        </div>
+    </div>
+</div>

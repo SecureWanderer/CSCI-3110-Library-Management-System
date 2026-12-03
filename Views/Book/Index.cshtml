@@ -1,25 +1,43 @@
 @{
-    ViewData["Title"] = "Book Managment Dashboard";
+    ViewData["Title"] = "Book Management Dashboard";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Collection</span>
+        <h1>@ViewData["Title"]</h1>
+        <p class="subtitle">Maintain the library's catalog and track circulation.</p>
+    </div>
+</div>
 
-<a asp-controller="Book" asp-action="Add" class="btn btn-primary" role="button">
-    ADD BOOK
-</a>
+<div class="shelf-grid">
+    <a asp-controller="Book" asp-action="Add" class="shelf-tile">
+        <span class="tile-title">Add Book</span>
+        <span class="tile-text">Catalog a new title with its authors, genres, and shelf location.</span>
+    </a>
 
-<a asp-controller="Book" asp-action="Remove" class="btn btn-primary" role="button">
-    REMOVE BOOK
-</a>
+    <a asp-controller="Book" asp-action="Update" class="shelf-tile tile-gold">
+        <span class="tile-title">Edit Book</span>
+        <span class="tile-text">Update the record for an existing book by ID.</span>
+    </a>
 
-<a asp-controller="Book" asp-action="Update" class="btn btn-primary" role="button">
-    EDIT BOOK
-</a>
+    <a asp-controller="Book" asp-action="Details" class="shelf-tile tile-slate">
+        <span class="tile-title">Book Details</span>
+        <span class="tile-text">Look up the full catalog record for a book.</span>
+    </a>
 
-<a asp-controller="Book" asp-action="Details" class="btn btn-primary" role="button">
-    BOOK DETAILS
-</a>
+    <a asp-controller="Book" asp-action="CheckedOut" class="shelf-tile tile-slate">
+        <span class="tile-title">Checked Out Books</span>
+        <span class="tile-text">See every book on loan and which ones are overdue.</span>
+    </a>
 
-<a asp-controller="Book" asp-action="CheckedOut" class="btn btn-primary" role="button">
-    CHECKED OUT BOOKS
-</a>
+    <a asp-controller="Book" asp-action="Remove" class="shelf-tile tile-burgundy">
+        <span class="tile-title">Remove Book</span>
+        <span class="tile-text">Withdraw a book from the collection.</span>
+    </a>
+    <a asp-controller="Genre" asp-action="Index" class="shelf-tile tile-gold">
+        <span class="tile-title">Genres</span>
+        <span class="tile-text">Add new genres for books to be tagged with.</span>
+    </a>
+
+</div>
