@@ -17,7 +17,6 @@ builder.Services.AddDefaultIdentity<AppUser>(options => options.SignIn.RequireCo
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ILoanRepository, DbLoanRepository>();
-builder.Services.AddScoped<IUserRepository, DbUserRepository>();
 builder.Services.AddScoped<IBookRepository, DbBookRepository>();
 builder.Services.AddScoped<IAuthorRepository, DbAuthorRepository>();
 builder.Services.AddScoped<IGenreRepository, DbGenreRepository>();

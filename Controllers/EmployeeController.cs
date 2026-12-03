@@ -4,6 +4,7 @@ using CSCI_3110_Library_Management_System.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CSCI_3110_Library_Management_System.Controllers;
 
@@ -16,13 +17,10 @@ public class EmployeeController : Controller
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly ILoanRepository _loanRepo;
-    private readonly IUserRepository _userRepo;
-
-    public EmployeeController(UserManager<AppUser> userManager, ILoanRepository loanRepo, IUserRepository userRepo)
+    public EmployeeController(UserManager<AppUser> userManager, ILoanRepository loanRepo)
     {
         _userManager = userManager;
         _loanRepo = loanRepo;
-        _userRepo = userRepo;
     }
 
     /// <summary>
@@ -36,7 +34,17 @@ public class EmployeeController : Controller
         ViewData["AdminIds"] = (await _userManager.GetUsersInRoleAsync("Admin"))
             .Select(a => a.Id)
             .ToList();
-        return View(employees.OrderBy(e => e.LastName));
+        var result = employees
+            .OrderBy(e => e.LastName)
+            .ThenBy(e => e.FirstName)
+            .Select(e => new UserListItemViewModel
+            {
+                Id = e.Id,
+                FirstName = e.FirstName,
+                LastName = e.LastName,
+                Email = e.Email ?? String.Empty
+            });
+        return View(result);
     }
 
     /// <summary>
@@ -45,13 +53,12 @@ public class EmployeeController : Controller
     /// </summary>
     public async Task<IActionResult> Dashboard()
     {
-        var loans = await _loanRepo.ReadAllAsync();
         var vm = new DashboardViewModel
         {
-            UserCount = (await _userRepo.ReadAllAsync()).Count(),
+            UserCount = (await _userManager.Users.CountAsync()),
             EmployeeCount = (await _userManager.GetUsersInRoleAsync("Employee")).Count,
-            CheckedOutCount = loans.Count(l => l.ReturnedAt == null),
-            OverdueCount = loans.Count(l => l.IsOverdue)
+            CheckedOutCount = await _loanRepo.CountOpenAsync(),
+            OverdueCount = await _loanRepo.CountOverdueAsync()
         };
         return View(vm);
     }
@@ -62,11 +69,21 @@ public class EmployeeController : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Add()
     {
-        var users = await _userRepo.ReadAllAsync();
         var employeeIds = (await _userManager.GetUsersInRoleAsync("Employee"))
             .Select(e => e.Id)
             .ToList();
-        return View(users.Where(u => !employeeIds.Contains(u.Id)));
+        var users = await _userManager.Users
+            .Where(u => !employeeIds.Contains(u.Id))
+            .OrderBy(u => u.LastName)
+            .ThenBy(u => u.FirstName)
+            .Select(u => new UserListItemViewModel
+            {
+                Id = u.Id,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                Email = u.Email ?? String.Empty
+            }).ToListAsync();
+        return View(users);
     }
 
     /// <summary>
@@ -115,7 +132,13 @@ public class EmployeeController : Controller
             ModelState.AddModelError(string.Empty, "Administrators cannot be removed from the Employee role.");
 
         }
-        return View(user);
+        return View(new UserListItemViewModel
+        {
+            Id = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email!
+        });
     }
 
     /// <summary>
@@ -136,8 +159,15 @@ public class EmployeeController : Controller
         if (await _userManager.IsInRoleAsync(user, "Admin"))
         {
             ModelState.AddModelError(string.Empty, "Administrators cannot be removed from the Employee role.");
-            return View(user);
+            return View(new UserListItemViewModel
+            {
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email!
+            });
         }
+
 
         await _userManager.RemoveFromRoleAsync(user, "Employee");
         await _userManager.UpdateSecurityStampAsync(user);
