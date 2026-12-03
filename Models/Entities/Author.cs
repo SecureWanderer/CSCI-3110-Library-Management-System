@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace CSCI_3110_Library_Management_System.Models.Entities;
 
 /// <summary>
@@ -6,7 +8,9 @@ namespace CSCI_3110_Library_Management_System.Models.Entities;
 public class Author
 {
     public int Id { get; set; }
+    [Required, StringLength(128)]
     public string FirstName { get; set; } = String.Empty;
+    [Required, StringLength(128)]
     public string LastName { get; set; } = String.Empty;
     public ICollection<BookAuthor> BookAuthors { get; set; } = new List<BookAuthor>();
 }
